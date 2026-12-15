@@ -10,7 +10,7 @@ window.addEventListener('unhandledrejection', function(e){ showErr('加载失败
 });
 window.addEventListener('load', function(){
   try {
-    var W = window.innerWidth < 520 ? 210 : 260, H = window.innerWidth < 520 ? 280 : 340;
+    var W = Math.min(Math.floor(window.innerWidth * 0.74), 460), H = Math.min(Math.floor(window.innerHeight * 0.80), 620);
     var cvs = document.createElement('canvas');
     cvs.id = 'l2d-canvas';
     cvs.style.cssText = 'position:fixed;right:0;bottom:0;width:'+W+'px;height:'+H+'px;z-index:3;pointer-events:auto;cursor:pointer;';

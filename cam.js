@@ -1,6 +1,19 @@
 const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
 const camBtn = document.getElementById('camBtn');
 const camVid = document.getElementById('cam-video');
+
+function showCamHelp(msg){
+  try{
+    var d=document.getElementById('camHelp');
+    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.94);border:1.5px solid #ffd3ea;box-shadow:0 10px 26px rgba(170,150,255,.28);color:#5a5f9e;font-size:12.5px;line-height:1.7;text-align:center'; document.body.appendChild(d); }
+    d.innerHTML=msg; d.style.display='block';
+  }catch(_){}
+}
+(function(){
+  if(!window.isSecureContext || !navigator.mediaDevices){ showCamHelp('摄像头需要在 HTTPS 页面使用'); return; }
+  showCamHelp('点左下角 🎥 开始 · 摄像头里做表情：<br>歪头、眨眼、张嘴、挑眉、举手，她会学你');
+})();
+
 let camStream = null, camRunning = false, rafId = 0, starting = false;
 let face = null, pose = null, modelsPromise = null, lastVT = -1, lastPose = 0;
 let leftUp = false, rightUp = false;
@@ -133,6 +146,7 @@ async function startCam() {
     try { sessionStorage.removeItem('camStopped'); } catch(_) {}
     camBtn.classList.add('on');
     camBtn.textContent = '⏹';
+    var hlp = document.getElementById('camHelp'); if (hlp) hlp.style.display = 'none';
     var tip = document.getElementById('camTip'); if (tip) tip.style.display = 'none';
     var fsb = document.getElementById('camFs'); if (fsb) fsb.style.display = 'flex';
     var fst = document.getElementById('camFsTip'); if (fst) { fst.textContent = '点它全屏'; fst.style.display = 'block'; }
@@ -172,6 +186,7 @@ function stopCam() {
   camBtn.textContent = '🎥';
   try { sessionStorage.setItem('camStopped', '1'); } catch(_) {}
   var tip2 = document.getElementById('camTip'); if (tip2) tip2.style.display = '';
+  var hlp2 = document.getElementById('camHelp'); if (hlp2) hlp2.style.display = 'block';
   var fsb2 = document.getElementById('camFs'); if (fsb2) { fsb2.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(_) {} }
   var fst2 = document.getElementById('camFsTip'); if (fst2) fst2.style.display = 'none';
   var big2 = document.getElementById('camBigErr'); if (big2) big2.remove();
