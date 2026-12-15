@@ -166,6 +166,6 @@ window.addEventListener('load', function(){
           }, body ? 6000 : 3500);
         } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('tapErr:'+(e&&e.message||e))); }catch(_){} }
       });
-    }).catch(function(e){ try{ fetch('l2d-err?m='+encodeURIComponent('model:'+(e&&e.message||e))); }catch(_){} });
-  } catch (e) { try{ fetch('l2d-err?m='+encodeURIComponent('init:'+(e&&e.message||e))); }catch(_){} }
+     }).catch(function(e){ showErr('模型加载失败: '+(e&&e.message||e)); try{ fetch('l2d-err?m='+encodeURIComponent('model:'+(e&&e.message||e))); }catch(_){} });
+  } catch (e) { showErr('初始化失败: '+(e&&e.message||e)); }
 });
