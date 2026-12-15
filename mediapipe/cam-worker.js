@@ -5,7 +5,7 @@ self.onmessage = async (e) => {
   const m = e.data;
   if (m.type === 'init') {
     try {
-      const BASE = new URL('.', self.location.href).href;
+      const BASE = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/mediapipe/';
       if (!MP) MP = await import(new URL('vision_bundle.mjs', BASE).href);
       const FilesetResolver = MP.FilesetResolver, FaceLandmarker = MP.FaceLandmarker, PoseLandmarker = MP.PoseLandmarker;
       const fs = await FilesetResolver.forVisionTasks(new URL('wasm', BASE).href);

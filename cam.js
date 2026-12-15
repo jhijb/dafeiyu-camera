@@ -86,20 +86,23 @@ function applyPoseRes(prOut) {
 function ensureWorker() {
   if (workerReady) return workerReady;
   workerReady = new Promise((resolve, reject) => {
-    worker = new Worker('mediapipe/cam-worker.js');
     let inited = false;
-    worker.onmessage = (e) => {
-      const m = e.data;
-      if (m.type === 'ready') { inited = true; try{ fetch('l2d-err?m=workerReady'); }catch(_){} resolve(); }
-      else if (m.type === 'error') { if (!inited) reject(new Error(m.msg)); else { inflight = false; } }
-      else if (m.type === 'result') {
-        inflight = false;
-        try { applyOut(m.out); applyPoseRes(m.pose); } catch (err) {}
-      }
-      else if (m.type === 'frameError') { inflight = false; }
-    };
-    worker.onerror = (e) => { if (!inited) reject(new Error(e.message || 'worker error')); };
-    worker.postMessage({ type: 'init' });
+    (async () => {
+      try {
+        const src = await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/mediapipe/cam-worker.js?v=2')).text();
+        const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        worker = new Worker(blobUrl);
+      } catch (e) { reject(e); return; }
+      worker.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'ready') { inited = true; resolve(); }
+        else if (m.type === 'error') { if (!inited) reject(new Error(m.msg)); else { inflight = false; } }
+        else if (m.type === 'result') { inflight = false; try { applyOut(m.out); applyPoseRes(m.pose); } catch (err) {} }
+        else if (m.type === 'frameError') { inflight = false; }
+      };
+      worker.onerror = (e) => { if (!inited) reject(new Error(e.message || 'worker error')); };
+      worker.postMessage({ type: 'init' });
+    })();
   });
   return workerReady;
 }
@@ -144,6 +147,7 @@ async function startCam() {
     camRunning = false;
     camBtn.classList.remove('on');
     camBtn.textContent = '⚠️';
+    try { var dbg = document.getElementById('camDbg'); if (!dbg) { dbg = document.createElement('div'); dbg.id='camDbg'; dbg.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99;max-width:90vw;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;word-break:break-all'; document.body.appendChild(dbg); } dbg.textContent='摄像头错误: ' + (e && e.name) + ' ' + (e && e.message); } catch(_) {}
     try { fetch('l2d-err?m=' + encodeURIComponent('camError ' + (e && e.name) + ' ' + (e && e.message))); } catch(_) {}
     if (!navigator.mediaDevices) {
       alert('此页面是 http，浏览器不允许开摄像头。\\n请改用：\\nhttps://10.93.70.27:8443/\\n或本机：http://127.0.0.1:8080/');
