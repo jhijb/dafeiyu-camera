@@ -125,6 +125,7 @@ window.addEventListener('load', function(){
           for (var i = 0; i < ids.length; i++) if (ids[i] === id) { ps.values[i] = v; break; }
         } catch(e) {}
       }
+      var _ld = document.getElementById('ldg'); if (_ld) _ld.style.display = 'none';
       window.__l2dSet = setParam;
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
       window.__l2dGet = function(id) {
