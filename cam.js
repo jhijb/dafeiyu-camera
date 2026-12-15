@@ -89,7 +89,7 @@ function ensureWorker() {
     let inited = false;
     (async () => {
       try {
-        const src = await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/mediapipe/cam-worker.js?v=2')).text();
+        const src = await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@e5c2ce5/mediapipe/cam-worker.js')).text();
         const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
         worker = new Worker(blobUrl);
       } catch (e) { reject(e); return; }
