@@ -149,6 +149,16 @@ async function startCam() {
     camBtn.classList.remove('on');
     camBtn.textContent = '⚠️';
     wlog('camError ' + (e && e.name) + ' ' + (e && e.message));
+    try {
+      var em = (e && e.name === 'NotAllowedError') ? '摄像头权限被拒绝：请在浏览器的网站设置里把摄像头改为「允许」，然后重新打开页面。'
+        : (e && e.name === 'NotFoundError') ? '没有检测到摄像头设备。'
+        : (e && e.name === 'NotReadableError') ? '摄像头被其他应用占用，请关掉其他相机应用后重试。'
+        : (e && e.name === 'SecurityError') ? '当前页面不被浏览器视为安全来源，无法使用摄像头。'
+        : '摄像头启动失败：' + (e && e.name) + ' ' + (e && e.message);
+      var big = document.getElementById('camBigErr');
+      if (!big) { big = document.createElement('div'); big.id = 'camBigErr'; big.style.cssText = 'position:fixed;left:16px;right:16px;top:40%;z-index:9999;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:2px solid #ffb3da;box-shadow:0 16px 40px rgba(120,100,200,.35);color:#5a4a86;font-size:14px;font-weight:700;line-height:1.7;text-align:center'; document.body.appendChild(big); }
+      big.textContent = em;
+    } catch(_) {}
     try { var dbg = document.getElementById('camDbg'); if (!dbg) { dbg = document.createElement('div'); dbg.id='camDbg'; dbg.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99;max-width:90vw;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;word-break:break-all'; document.body.appendChild(dbg); } dbg.textContent='摄像头错误: ' + (e && e.name) + ' ' + (e && e.message); } catch(_) {}
     try { fetch('l2d-err?m=' + encodeURIComponent('camError ' + (e && e.name) + ' ' + (e && e.message))); } catch(_) {}
     if (!navigator.mediaDevices) {
