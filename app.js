@@ -1,0 +1,169 @@
+
+window.addEventListener('error', function(e){
+  try{ fetch('l2d-err?m='+encodeURIComponent((e.message||'')+' @'+(e.filename||'')+':'+(e.lineno||0))); }catch(_){}
+});
+window.addEventListener('unhandledrejection', function(e){
+  try{ fetch('l2d-err?m='+encodeURIComponent('reject:'+((e.reason&&e.reason.message)||e.reason||''))); }catch(_){}
+});
+window.addEventListener('load', function(){
+  try {
+    var W = window.innerWidth < 520 ? 210 : 260, H = window.innerWidth < 520 ? 280 : 340;
+    var cvs = document.createElement('canvas');
+    cvs.id = 'l2d-canvas';
+    cvs.style.cssText = 'position:fixed;right:0;bottom:0;width:'+W+'px;height:'+H+'px;z-index:3;pointer-events:auto;cursor:pointer;';
+    document.body.appendChild(cvs);
+    var app = new PIXI.Application({ view: cvs, transparent: true, width: W, height: H, antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
+    PIXI.live2d.Live2DModel.from('live2d4/dafeiyu.model3.json?v=' + Date.now()).then(function(model){
+      var im = model.internalModel || {};
+      var mw = model.width || im.width || 1000;
+      var mh = model.height || im.height || 1000;
+      app.stage.addChild(model);
+      var s = Math.min(H / mh, W / mw) * 0.98;
+      model.scale.set(s);
+      model.pivot.set(mw / 2, mh / 2);
+      var cx = W / 2, cy = H - mh * s / 2;
+      model.x = cx;
+      model.y = cy;
+      window.__l2dFullscreen = function(on) {
+        try {
+          if (on) {
+            var fw = window.innerWidth, fh = window.innerHeight;
+            cvs.style.width = '100vw'; cvs.style.height = '100vh';
+            app.renderer.resize(fw, fh);
+            var fs = Math.min(fh / mh, fw / mw) * 0.96;
+            model.scale.set(fs);
+            model.x = fw / 2; model.y = fh / 2;
+          } else {
+            cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
+            app.renderer.resize(W, H);
+            model.scale.set(s);
+            model.x = cx; model.y = cy;
+          }
+        } catch(e) {}
+      };
+      try {
+        var cm = model.internalModel.coreModel;
+        cm.setPartOpacityById('Part46', 0);
+        fetch('l2d-err?m='+encodeURIComponent('hidePart46 ok'));
+      } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('hidePart46 fail:'+(e&&e.message||e))); }catch(_){} }
+      try {
+        var st = model.internalModel.settings || {};
+        var ex = st.expressions || st.Expressions || st;
+        var names = [];
+        try { names = Array.isArray(ex) ? ex.map(function(x){return (x&&(x.Name||x.name))||String(x)}) : Object.keys(ex||{}); } catch(_){}
+        fetch('l2d-err?m='+encodeURIComponent('exprDiag='+JSON.stringify(names).slice(0,300)));
+      } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('exprDiagErr:'+(e&&e.message||e))); }catch(_){} }
+      try { model.motion('Idle', 0, 0); } catch(e){}
+      setInterval(function(){ try { model.motion('Idle', 0, 0); } catch(e){} }, 9000);
+      var exprs = ['blush','heart','dizzy','tear','cold','angry','tooth','glasses'];
+      var KEYMAP = {blush:['key7'], heart:['key4'], dizzy:['key3'], tear:['key2'], cold:['key13'], angry:['key1'], tooth:['key9'], glasses:['key11']};
+      var activeKeys = [];
+      var sayEl = document.createElement('div');
+      sayEl.id = 'l2d-say';
+      sayEl.style.cssText = 'position:fixed;right:10px;bottom:286px;max-width:190px;padding:9px 13px;border-radius:16px;'
+        + 'background:rgba(255,255,255,.95);border:1.5px solid #ffd3ea;color:#5a5f9e;font-size:13px;line-height:1.45;'
+        + 'box-shadow:0 10px 24px rgba(170,150,255,.28);z-index:4;opacity:0;transition:opacity .18s;pointer-events:none;';
+      document.body.appendChild(sayEl);
+      var sayTimer = null, tapTimes = [], SAYMAP = {}, curAudio = null, SAYPOOL = {};
+      fetch('say/map.json').then(function(r){ return r.json(); }).then(function(m){
+        SAYMAP = m || {};
+        for (var key in SAYMAP) {
+          try {
+            var a = new Audio('say/' + SAYMAP[key]);
+            a.preload = 'auto';
+            a.addEventListener('ended', function(){});
+            SAYPOOL[key] = a;
+          } catch(e) {}
+        }
+      }).catch(function(){});
+      function playSay(line) {
+        try {
+          if (curAudio) { curAudio.pause(); }
+          var a = SAYPOOL[line];
+          if (!a) {
+            var f = SAYMAP[line];
+            if (!f) return;
+            a = new Audio('say/' + f); a.preload = 'auto'; SAYPOOL[line] = a;
+          }
+          curAudio = a;
+          try { a.currentTime = 0; } catch(_) {}
+          a.play().catch(function(){});
+        } catch(e) {}
+      }
+      var LINES = {
+        angry: ['别点了啦', '都说了别点了嘛', '哼，再点我咬你哦', '手闲是吧？', '再戳我真的要生气了啦', '手拿开呀', '再点一下试试看嘛'],
+        blush: ['干嘛…呀', '别戳了啦', '有点痒诶…', '你手好凉哦', '轻点嘛'],
+        heart: ['想我了嘛？', '你回来啦～', '在等你呢哦', '陪我玩会儿嘛', '今天也辛苦啦', '抱抱呀'],
+        tear: ['欺负人…呜呜', '别点了啦…呜', '呜…', '你就爱逗我嘛'],
+        cold: ['手好凉哦', '好冷…', '别碰那儿嘛', '嘶——'],
+        dizzy: ['晕了啦…', '别转我嘛', '圈圈转…晕', '眼花了诶'],
+        tooth: ['嘿嘿～', '干嘛呀？', '戳我干嘛呢', '在呢哦', '有事快说嘛'],
+        glasses: ['让我看看…', '嗯…？', '咋了呀', '有事？'],
+        normal: ['嗯？', '干嘛呀', '怎么了嘛', '喵？', '叫我呀？', '戳我干嘛啦', '吃了吗？', '我在这儿呢～']
+      };
+      function sayTap(expr) {
+        var now = Date.now();
+        tapTimes = tapTimes.filter(function(x){ return now - x < 2000; });
+        tapTimes.push(now);
+        var pool;
+        if (tapTimes.length >= 5) pool = LINES.angry;
+        else pool = LINES[expr] || LINES.normal;
+        var line = pool[Math.floor(Math.random() * pool.length)];
+        sayEl.textContent = line;
+        playSay(line);
+        sayEl.style.opacity = '1';
+        clearTimeout(sayTimer);
+        sayTimer = setTimeout(function(){ sayEl.style.opacity = '0'; }, 1800);
+      }
+      function setParam(id, v) {
+        try {
+          var mdl = model.internalModel.coreModel.getModel();
+          var ps = mdl.parameters, ids = ps.ids;
+          for (var i = 0; i < ids.length; i++) if (ids[i] === id) { ps.values[i] = v; break; }
+        } catch(e) {}
+      }
+      window.__l2dSet = setParam;
+      window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
+      window.__l2dGet = function(id) {
+        try {
+          var mdl = model.internalModel.coreModel.getModel();
+          var ps = mdl.parameters, ids = ps.ids;
+          for (var i = 0; i < ids.length; i++) if (ids[i] === id) return ps.values[i];
+        } catch(e) {}
+        return null;
+      };
+      var actionOn = 0;
+      app.ticker.add(function(){
+        for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
+        if (actionOn) {
+          var tt = performance.now() / 1000;
+          setParam('LEGAngleZ2', Math.sin(tt * 5) * 9);
+          setParam('Param33', 0.25 + Math.sin(tt * 5) * 0.2);
+        }
+        if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
+      });
+      cvs.addEventListener('pointerdown', function(){
+        try {
+          var name = exprs[Math.floor(Math.random() * exprs.length)];
+          for (var a = 0; a < activeKeys.length; a++) setParam(activeKeys[a], 0);
+          activeKeys = KEYMAP[name] || [];
+          for (var b = 0; b < activeKeys.length; b++) setParam(activeKeys[b], 1.0);
+          fetch('l2d-err?m='+encodeURIComponent('tapKey ' + name + ' ' + activeKeys.join(',')));
+          sayTap(name);
+          var body = Math.random() < 0.4;
+          var pair = Math.floor(Math.random() * 3) * 2;
+          actionOn = 1;
+          try { model.motion('Tap', body ? 6 : pair, 2); } catch(e) {}
+          clearTimeout(window.__l2dReset);
+          window.__l2dReset = setTimeout(function(){
+            for (var c = 0; c < activeKeys.length; c++) setParam(activeKeys[c], 0);
+            activeKeys = [];
+            actionOn = 0;
+            setParam('LEGAngleZ2', 0); setParam('Param33', 0);
+            if (!body) { try { model.motion('Tap', pair + 1, 2); } catch(e) {} }
+          }, body ? 6000 : 3500);
+        } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('tapErr:'+(e&&e.message||e))); }catch(_){} }
+      });
+    }).catch(function(e){ try{ fetch('l2d-err?m='+encodeURIComponent('model:'+(e&&e.message||e))); }catch(_){} });
+  } catch (e) { try{ fetch('l2d-err?m='+encodeURIComponent('init:'+(e&&e.message||e))); }catch(_){} }
+});

@@ -1,0 +1,95 @@
+
+:root{--pink:#ff9ec9;--violet:#b49bff;--blue:#8cb8ff;--ink:#3b3f66;--muted:#9a97c2;--card:rgba(255,255,255,.72)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;min-height:100vh;color:var(--ink);overflow-x:hidden;
+ font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;
+ background:linear-gradient(180deg,#fff7fc 0%,#f4f4ff 38%,#eef8ff 72%,#fdf6ff 100%)}
+/* 柔光光斑 */
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;z-index:0}
+.b1{width:280px;height:280px;left:-90px;top:-90px;background:#ffd3ea}
+.b2{width:300px;height:300px;right:-110px;top:8%;background:#d3e3ff}
+.b3{width:260px;height:260px;left:12%;bottom:-120px;background:#e6d9ff}
+.b4{width:220px;height:220px;right:-40px;bottom:10%;background:#d9f3ff}
+/* 底部波浪 */
+.wave{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:0;pointer-events:none;opacity:.75}
+.wave svg{width:100%;height:100%;display:block}
+/* 漂浮小物 */
+.floaty{position:fixed;pointer-events:none;user-select:none;z-index:1;opacity:.8}
+@keyframes rise{0%{transform:translateY(18vh) scale(.7) rotate(-6deg);opacity:0}
+ 12%{opacity:.9} 86%{opacity:.7} 100%{transform:translateY(-115vh) scale(1.08) rotate(8deg);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wig{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(180,155,255,.35)}50%{box-shadow:0 0 0 8px rgba(180,155,255,0)}}
+@keyframes shine{0%{left:-140%}55%{left:140%}100%{left:140%}}
+@keyframes dots{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-4px);opacity:1}}
+.wrap{position:relative;max-width:420px;margin:0 auto;padding:34px 20px 54px;z-index:2}
+/* 顶部安慰语胶囊 */
+.sky{display:flex;justify-content:center;margin-bottom:16px}
+.sky b{font-size:13.5px;font-weight:700;letter-spacing:1.2px;color:#7a6bb5;
+ padding:10px 22px;border-radius:30px;border:1.5px solid rgba(255,255,255,.85);
+ background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(244,240,255,.82));
+ box-shadow:0 12px 30px rgba(170,150,240,.22),0 1px 0 #fff inset;animation:bob 3.6s ease-in-out infinite}
+/* 主卡片 */
+.card{position:relative;padding:26px 22px 22px;border-radius:34px;
+ background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.62));
+ border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+ box-shadow:0 30px 70px rgba(160,150,255,.25),0 6px 20px rgba(255,180,220,.18),0 1px 0 #fff inset}
+/* 顶部渐变细线 */
+.card::before{content:"";position:absolute;top:0;left:28px;right:28px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,transparent,#ffb3da 20%,#c9b6ff 50%,#a9ccff 80%,transparent)}
+.card .deco-tl{position:absolute;top:-15px;left:22px;font-size:24px;animation:wig 2.8s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(200,150,220,.35))}
+.card .deco-tr{position:absolute;top:-13px;right:24px;font-size:20px;animation:bob 3.2s ease-in-out infinite}
+.row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 16px}
+.row .name{font-size:15px;font-weight:800;color:#5c62a6;display:flex;align-items:center;gap:9px;letter-spacing:.5px}
+.row .name i{width:8px;height:8px;border-radius:50%;background:#9dbeff;display:inline-block;box-shadow:0 0 0 4px rgba(157,190,255,.25);animation:glow 2.2s ease-in-out infinite}
+.badge{font-size:11.5px;color:#1ea77c;border:1.5px solid #a6ecd2;background:rgba(236,253,246,.9);border-radius:20px;padding:5px 13px;font-weight:800;letter-spacing:.5px}
+.hero{display:flex;align-items:center;gap:15px;margin:6px 0 20px}
+.avatar{position:relative;width:92px;height:92px;flex:0 0 92px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ffb7dc,#c3b1ff 55%,#9dc6ff);box-shadow:0 14px 30px rgba(160,140,255,.35);animation:bob 4.4s ease-in-out infinite}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2px solid #fff;background:#e4ecff}
+.avatar .dot{position:absolute;right:2px;bottom:4px;width:14px;height:14px;border-radius:50%;background:#39d69a;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.say b{display:block;font-size:15.5px;color:#4d5599;margin-bottom:5px}
+.say span{font-size:12.5px;color:#8f95c4;line-height:1.55}
+h1{font-size:29px;margin:2px 0 8px;color:#3c437e;letter-spacing:2px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(95deg,#ff8ac4,#b08cff 50%,#7fb2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0 0 22px;font-size:13px;color:#8f95c4;line-height:1.7}
+/* 输入框 */
+.pw{position:relative;margin-bottom:16px}
+.pw .lock{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.8}
+.pw input{width:100%;padding:17px 16px 17px 46px;border-radius:19px;border:1.5px solid rgba(255,205,232,.85);
+ background:rgba(255,255,255,.88);color:#3c437e;font-size:16px;letter-spacing:2px;outline:none;transition:.2s;
+ box-shadow:0 6px 16px rgba(220,180,240,.1) inset}
+.pw input::placeholder{color:#c0b8da;letter-spacing:1px}
+.pw input:focus{border-color:#ffb0d8;background:#fff;box-shadow:0 0 0 5px rgba(255,176,216,.22),0 6px 16px rgba(220,180,240,.08) inset}
+/* 按钮：流光 */
+button{position:relative;overflow:hidden;width:100%;padding:17px;border:0;border-radius:20px;cursor:pointer;
+ font-size:16.5px;font-weight:800;letter-spacing:3px;color:#fff;
+ background:linear-gradient(135deg,#ffa1cf,#bb9cff 52%,#8fbaff);
+ box-shadow:0 16px 34px rgba(175,150,255,.42),0 2px 0 rgba(255,255,255,.5) inset;transition:transform .15s,box-shadow .15s}
+button span{position:relative;z-index:1}
+button::after{content:"";position:absolute;top:0;left:-140%;width:60%;height:100%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:shine 3.6s ease-in-out infinite}
+button:active{transform:translateY(1px) scale(.985);box-shadow:0 8px 18px rgba(175,150,255,.34)}
+.tip{text-align:center;margin-top:18px;font-size:11.5px;color:#a6a2cc}
+.err{color:#ef6b9a;font-size:13px;text-align:center;margin-bottom:10px;min-height:18px;font-weight:700}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:16px}
+.dots i{width:6px;height:6px;border-radius:50%;display:block;background:#ffc4e4;animation:dots 1.6s ease-in-out infinite}
+.dots i:nth-child(2){background:#d2c3ff;animation-delay:.2s}
+.dots i:nth-child(3){background:#bcd6ff;animation-delay:.4s}
+.foot{margin-top:20px;text-align:center;font-size:11.5px;color:#b3aed3;letter-spacing:1px}
+body.l2d-full .wrap,body.l2d-full .cam-tip{display:none!important}
+body.l2d-full #cam-video{display:block!important;opacity:0;width:2px;height:2px;left:-30px;bottom:-30px;border:0;box-shadow:none;pointer-events:none}
+.cam-fstip{position:fixed;left:62px;bottom:118px;z-index:5;padding:5px 12px;border-radius:14px;background:rgba(255,255,255,.92);border:1.5px solid #ffd4ea;color:#7a6fa8;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(170,150,255,.22);white-space:nowrap;display:none}
+.cam-fs{position:fixed;left:10px;bottom:104px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #ffd4ea;background:rgba(255,255,255,.94);color:#6a5fa8;font-size:18px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(170,150,255,.25);cursor:pointer}
+.qrbox{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(25,15,50,.5)}
+.qrbox img{width:220px;height:220px;display:block;border-radius:12px;background:#fff;padding:10px}
+.qrbox span{font-size:13px;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.4);line-height:1.7;text-align:center}
+.qrurl{background:#fff;color:#5a5f9e;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;user-select:all;-webkit-user-select:all;word-break:break-all}
+.qr-open{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:6;padding:5px 14px;border-radius:14px;background:rgba(255,255,255,.92);border:1.2px solid #ffd4ea;color:#7a6fa8;font-size:11px;font-weight:700;display:none;cursor:pointer;box-shadow:0 6px 16px rgba(170,150,255,.25)}
+.cam-ssl{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;padding:9px 16px;border-radius:20px;background:linear-gradient(135deg,#ffb3da,#b79cff);color:#fff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 10px 24px rgba(170,150,255,.4);display:none;white-space:nowrap}
+.cam-tip{position:fixed;left:62px;bottom:22px;z-index:5;padding:5px 11px;border-radius:14px;background:rgba(255,255,255,.92);border:1.5px solid #ffd4ea;color:#7a6fa8;font-size:11px;font-weight:700;box-shadow:0 6px 16px rgba(170,150,255,.22);white-space:nowrap;animation:tipbob 2.4s ease-in-out infinite}
+@keyframes tipbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cam-btn{position:fixed;left:10px;bottom:10px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid #ffd4ea;background:rgba(255,255,255,.94);color:#6a5fa8;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(170,150,255,.25);cursor:pointer}
+.cam-btn.on{background:linear-gradient(135deg,#ffa1cf,#bb9cff);color:#fff}
+#cam-video{position:fixed;left:10px;bottom:46px;width:72px;height:54px;border-radius:10px;object-fit:cover;z-index:5;border:1.5px solid #fff;box-shadow:0 6px 16px rgba(120,100,220,.28);display:none;transform:scaleX(-1);background:#000}
+.wrap{display:none!important}
