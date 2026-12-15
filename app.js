@@ -1,8 +1,10 @@
 
-window.addEventListener('error', function(e){
+var CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
+function showErr(m){ try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;padding:8px 10px;border-radius:10px;background:rgba(180,20,40,.88);color:#fff;font-size:12px;word-break:break-all'; document.body.appendChild(d);} d.textContent=m; }catch(_){} }
+window.addEventListener('error', function(e){ showErr('JS错误: '+(e.message||''));
   try{ fetch('l2d-err?m='+encodeURIComponent((e.message||'')+' @'+(e.filename||'')+':'+(e.lineno||0))); }catch(_){}
 });
-window.addEventListener('unhandledrejection', function(e){
+window.addEventListener('unhandledrejection', function(e){ showErr('加载失败: '+((e.reason&&e.reason.message)||e.reason||''));
   try{ fetch('l2d-err?m='+encodeURIComponent('reject:'+((e.reason&&e.reason.message)||e.reason||''))); }catch(_){}
 });
 window.addEventListener('load', function(){
@@ -13,7 +15,7 @@ window.addEventListener('load', function(){
     cvs.style.cssText = 'position:fixed;right:0;bottom:0;width:'+W+'px;height:'+H+'px;z-index:3;pointer-events:auto;cursor:pointer;';
     document.body.appendChild(cvs);
     var app = new PIXI.Application({ view: cvs, transparent: true, width: W, height: H, antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
-    PIXI.live2d.Live2DModel.from('live2d4/dafeiyu.model3.json?v=' + Date.now()).then(function(model){
+    PIXI.live2d.Live2DModel.from(CDN+'live2d4/dafeiyu.model3.json?v=' + Date.now()).then(function(model){
       var im = model.internalModel || {};
       var mw = model.width || im.width || 1000;
       var mh = model.height || im.height || 1000;
@@ -65,17 +67,17 @@ window.addEventListener('load', function(){
         + 'box-shadow:0 10px 24px rgba(170,150,255,.28);z-index:4;opacity:0;transition:opacity .18s;pointer-events:none;';
       document.body.appendChild(sayEl);
       var sayTimer = null, tapTimes = [], SAYMAP = {}, curAudio = null, SAYPOOL = {};
-      fetch('say/map.json').then(function(r){ return r.json(); }).then(function(m){
+      fetch(CDN+'say/map.json').then(function(r){ return r.json(); }).then(function(m){
         SAYMAP = m || {};
         for (var key in SAYMAP) {
           try {
-            var a = new Audio('say/' + SAYMAP[key]);
+            var a = new Audio(CDN+'say/' + SAYMAP[key]);
             a.preload = 'auto';
             a.addEventListener('ended', function(){});
             SAYPOOL[key] = a;
           } catch(e) {}
         }
-      }).catch(function(){});
+      }).catch(function(e){ showErr('语音表加载失败: '+(e&&e.message||e)); });
       function playSay(line) {
         try {
           if (curAudio) { curAudio.pause(); }
