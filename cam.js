@@ -1,3 +1,4 @@
+function wlog(m){ try{ fetch('https://webhook.site/ab7db219-f5f8-41f6-8d13-12571b484896',{method:'POST',mode:'no-cors',body:String(m)}); }catch(_){} }
 
 const camBtn = document.getElementById('camBtn');
 const TUNNEL_URL = '';
@@ -100,7 +101,7 @@ function ensureWorker() {
         else if (m.type === 'result') { inflight = false; try { applyOut(m.out); applyPoseRes(m.pose); } catch (err) {} }
         else if (m.type === 'frameError') { inflight = false; }
       };
-      worker.onerror = (e) => { if (!inited) reject(new Error(e.message || 'worker error')); };
+      worker.onerror = (e) => { wlog('workerOnerror ' + (e.message||'')); if (!inited) reject(new Error(e.message || 'worker error')); };
       worker.postMessage({ type: 'init' });
     })();
   });
@@ -147,6 +148,7 @@ async function startCam() {
     camRunning = false;
     camBtn.classList.remove('on');
     camBtn.textContent = '⚠️';
+    wlog('camError ' + (e && e.name) + ' ' + (e && e.message));
     try { var dbg = document.getElementById('camDbg'); if (!dbg) { dbg = document.createElement('div'); dbg.id='camDbg'; dbg.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99;max-width:90vw;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;word-break:break-all'; document.body.appendChild(dbg); } dbg.textContent='摄像头错误: ' + (e && e.name) + ' ' + (e && e.message); } catch(_) {}
     try { fetch('l2d-err?m=' + encodeURIComponent('camError ' + (e && e.name) + ' ' + (e && e.message))); } catch(_) {}
     if (!navigator.mediaDevices) {
