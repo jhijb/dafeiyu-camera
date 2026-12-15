@@ -1,18 +1,9 @@
-function wlog(m){ try{ fetch('https://webhook.site/ab7db219-f5f8-41f6-8d13-12571b484896',{method:'POST',mode:'no-cors',body:String(m)}); }catch(_){} }
-
+const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
 const camBtn = document.getElementById('camBtn');
-const TUNNEL_URL = '';
-(function(){
-  if (!window.isSecureContext || !navigator.mediaDevices) {
-    var qbx = document.getElementById('qrBox');
-    if (qbx) qbx.addEventListener('click', function(){ qbx.style.display = 'none'; });
-    var l2dtip = document.getElementById('camTip');
-    if (l2dtip) l2dtip.textContent = (TUNNEL_URL.indexOf('http') === 0) ? '点我，用摄像头玩' : '点我，让大肥鱼学你';
-  }
-})();
 const camVid = document.getElementById('cam-video');
-let worker = null, workerReady = null, camStream = null, camRunning = false, rafId = 0;
-let inflight = false, lastVT = -1, lastSend = 0, leftUp = false, rightUp = false, starting = false;
+let camStream = null, camRunning = false, rafId = 0, starting = false;
+let face = null, pose = null, modelsPromise = null, lastVT = -1, lastPose = 0;
+let leftUp = false, rightUp = false;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 function setP(id, v) { if (window.__l2dSet) window.__l2dSet(id, v); }
 
@@ -46,15 +37,21 @@ function resetTargets(){
   tgt.ax=0;tgt.ay=0;tgt.az=0;tgt.bx=0;tgt.by=0;tgt.bz=0;tgt.eL=1;tgt.eR=1;tgt.mo=0;tgt.mf=0;
   tgt.bl=0;tgt.br=0;tgt.blA=0;tgt.brA=0;tgt.ebx=0;tgt.eby=0;tgt.puck=0;tgt.funnel=0;tgt.puff=0;tgt.tongue=0;tgt.px=0;tgt.py=0;
 }
-function applyOut(out) {
-  if (!out) { resetTargets(); return; }
-  const yawRaw = out.yawRaw, pitchRaw = out.pitchRaw;
+function applyResult(res) {
+  if (!res || !res.faceLandmarks || !res.faceLandmarks.length) { resetTargets(); return; }
+  const lm = res.faceLandmarks[0];
+  const yawRaw = ((lm[1].x - (lm[234].x + lm[454].x) / 2) / Math.max(0.01, (lm[454].x - lm[234].x))) * 2;
+  const pitchRaw = ((lm[1].y - (lm[10].y + lm[152].y) / 2) / Math.max(0.01, (lm[152].y - lm[10].y))) * 2;
+  const roll = Math.atan2(lm[263].y - lm[33].y, lm[263].x - lm[33].x) * 180 / Math.PI;
   const yaw = clamp(yawRaw * 3.6, -1, 1);
   const pitch = clamp(pitchRaw * 3.6, -1, 1);
-  const roll = clamp(out.roll * 1.25, -30, 30);
-  tgt.ax = -yaw; tgt.ay = -pitch; tgt.az = -roll;
-  tgt.bx = -yaw; tgt.by = pitch; tgt.bz = -roll;
-  const bs = out.bs || {};
+  const rz = clamp(roll * 1.25, -30, 30);
+  tgt.ax = -yaw; tgt.ay = -pitch; tgt.az = -rz;
+  tgt.bx = -yaw; tgt.by = pitch; tgt.bz = -rz;
+  const bs = {};
+  if (res.faceBlendshapes && res.faceBlendshapes.length) {
+    for (const c of res.faceBlendshapes[0].categories) bs[c.categoryName] = c.score;
+  }
   tgt.eL = clamp(1 - (bs.eyeBlinkRight || 0) * 1.25, 0, 1.2);
   tgt.eR = clamp(1 - (bs.eyeBlinkLeft || 0) * 1.25, 0, 1.2);
   tgt.mo = clamp((bs.jawOpen || 0) * 1.4, 0, 1);
@@ -72,52 +69,53 @@ function applyOut(out) {
   const gy = (((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) - ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0))) / 2;
   tgt.ebx = clamp(gx * 0.9, -1, 1);
   tgt.eby = clamp(gy * 0.9, -1, 1);
-  tgt.px = clamp((0.5 - out.nx) * 30, -8, 8);
-  tgt.py = clamp((0.5 - out.ny) * 20, -6, 6);
+  tgt.px = clamp((0.5 - lm[1].x) * 30, -8, 8);
+  tgt.py = clamp((0.5 - lm[1].y) * 20, -6, 6);
 }
-function applyPoseRes(prOut) {
-  if (!prOut) return;
-  const lw = prOut[0], rw = prOut[1], ls = prOut[2], rs = prOut[3];
+function applyPoseRes(L) {
+  if (!L) return;
+  const lw = L[15], rw = L[16], ls = L[11], rs = L[12];
   let lup = false, rup = false;
-  if (lw && ls && lw[2] > 0.4 && ls[2] > 0.4 && lw[1] < ls[1] - 0.10) lup = true;
-  if (rw && rs && rw[2] > 0.4 && rs[2] > 0.4 && rw[1] < rs[1] - 0.10) rup = true;
+  if (lw && ls && lw.visibility > 0.4 && ls.visibility > 0.4 && lw.y < ls.y - 0.10) lup = true;
+  if (rw && rs && rw.visibility > 0.4 && rs.visibility > 0.4 && rw.y < rs.y - 0.10) rup = true;
   if (lup !== leftUp) { leftUp = lup; if (window.__l2dMotion) window.__l2dMotion(lup ? 0 : 1); }
   if (rup !== rightUp) { rightUp = rup; if (window.__l2dMotion) window.__l2dMotion(rup ? 2 : 3); }
 }
-function ensureWorker() {
-  if (workerReady) return workerReady;
-  workerReady = new Promise((resolve, reject) => {
-    let inited = false;
-    (async () => {
-      try {
-        const src = await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@e5c2ce5/mediapipe/cam-worker.js')).text();
-        const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-        worker = new Worker(blobUrl);
-      } catch (e) { reject(e); return; }
-      worker.onmessage = (e) => {
-        const m = e.data;
-        if (m.type === 'ready') { inited = true; resolve(); }
-        else if (m.type === 'error') { if (!inited) reject(new Error(m.msg)); else { inflight = false; } }
-        else if (m.type === 'result') { inflight = false; try { applyOut(m.out); applyPoseRes(m.pose); } catch (err) {} }
-        else if (m.type === 'frameError') { inflight = false; }
-      };
-      worker.onerror = (e) => { wlog('workerOnerror ' + (e.message||'')); if (!inited) reject(new Error(e.message || 'worker error')); };
-      worker.postMessage({ type: 'init' });
-    })();
-  });
-  return workerReady;
+function ensureModels() {
+  if (modelsPromise) return modelsPromise;
+  modelsPromise = (async () => {
+    const MP = await import(CDN + 'mediapipe/vision_bundle.mjs');
+    const fs = await MP.FilesetResolver.forVisionTasks(CDN + 'mediapipe/wasm');
+    face = await MP.FaceLandmarker.createFromOptions(fs, {
+      baseOptions: { modelAssetPath: CDN + 'mediapipe/face_landmarker.task', delegate: 'CPU' },
+      runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
+    });
+    try {
+      pose = await MP.PoseLandmarker.createFromOptions(fs, {
+        baseOptions: { modelAssetPath: CDN + 'mediapipe/pose_landmarker_lite.task', delegate: 'CPU' },
+        runningMode: 'VIDEO', numPoses: 1
+      });
+    } catch (e) { pose = null; }
+  })();
+  return modelsPromise;
 }
 function loop() {
   if (!camRunning) return;
   applyPose();
-  if (camVid.readyState >= 2 && camVid.currentTime !== lastVT && !inflight && performance.now() - lastSend > 60) {
+  const now = performance.now();
+  if (face && camVid.readyState >= 2 && camVid.currentTime !== lastVT) {
     lastVT = camVid.currentTime;
-    lastSend = performance.now();
-    inflight = true;
-    const ts = performance.now();
-    createImageBitmap(camVid).then((bmp) => {
-      worker.postMessage({ type: 'frame', bmp, ts }, [bmp]);
-    }).catch(() => { inflight = false; });
+    try {
+      const res = face.detectForVideo(camVid, now);
+      applyResult(res);
+    } catch (e) {}
+    if (pose && now - lastPose > 800) {
+      lastPose = now;
+      try {
+        const pr = pose.detectForVideo(camVid, now);
+        if (pr && pr.landmarks && pr.landmarks[0]) applyPoseRes(pr.landmarks[0]);
+      } catch (e) {}
+    }
   }
   rafId = requestAnimationFrame(loop);
 }
@@ -126,11 +124,8 @@ async function startCam() {
   starting = true;
   try {
     camBtn.textContent = '⏳';
-    await Promise.race([ensureWorker(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('worker init timeout')); }, 25000); })]);
-    camBtn.textContent = '⏳';
-    try { fetch('l2d-err?m=' + encodeURIComponent('camBeforeGUM secure=' + window.isSecureContext + ' md=' + !!navigator.mediaDevices)); } catch(_) {}
+    await Promise.race([ensureModels(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('模型加载超时')); }, 30000); })]);
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30 } }, audio: false });
-    try { fetch('l2d-err?m=' + encodeURIComponent('camGUMok')); } catch(_) {}
     camVid.srcObject = camStream;
     await camVid.play();
     camVid.style.display = 'block';
@@ -148,28 +143,24 @@ async function startCam() {
     camRunning = false;
     camBtn.classList.remove('on');
     camBtn.textContent = '⚠️';
-    wlog('camError ' + (e && e.name) + ' ' + (e && e.message));
     try {
       var em = (e && e.name === 'NotAllowedError') ? '摄像头权限被拒绝：请在浏览器的网站设置里把摄像头改为「允许」，然后重新打开页面。'
         : (e && e.name === 'NotFoundError') ? '没有检测到摄像头设备。'
         : (e && e.name === 'NotReadableError') ? '摄像头被其他应用占用，请关掉其他相机应用后重试。'
-        : (e && e.name === 'SecurityError') ? '当前页面不被浏览器视为安全来源，无法使用摄像头。'
         : '摄像头启动失败：' + (e && e.name) + ' ' + (e && e.message);
       var big = document.getElementById('camBigErr');
       if (!big) { big = document.createElement('div'); big.id = 'camBigErr'; big.style.cssText = 'position:fixed;left:16px;right:16px;top:40%;z-index:9999;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:2px solid #ffb3da;box-shadow:0 16px 40px rgba(120,100,200,.35);color:#5a4a86;font-size:14px;font-weight:700;line-height:1.7;text-align:center'; document.body.appendChild(big); }
       big.textContent = em;
     } catch(_) {}
-    try { var dbg = document.getElementById('camDbg'); if (!dbg) { dbg = document.createElement('div'); dbg.id='camDbg'; dbg.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99;max-width:90vw;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;word-break:break-all'; document.body.appendChild(dbg); } dbg.textContent='摄像头错误: ' + (e && e.name) + ' ' + (e && e.message); } catch(_) {}
     try { fetch('l2d-err?m=' + encodeURIComponent('camError ' + (e && e.name) + ' ' + (e && e.message))); } catch(_) {}
     if (!navigator.mediaDevices) {
-      alert('此页面是 http，浏览器不允许开摄像头。\\n请改用：\\nhttps://10.93.70.27:8443/\\n或本机：http://127.0.0.1:8080/');
+      alert('此页面是 http，浏览器不允许开摄像头。\\n请改用 HTTPS 地址打开。');
     }
     try { if (camStream) camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
   }
 }
 function stopCam() {
   camRunning = false;
-  inflight = false;
   leftUp = false; rightUp = false;
   cancelAnimationFrame(rafId);
   try { if (camStream) camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
@@ -183,6 +174,7 @@ function stopCam() {
   var tip2 = document.getElementById('camTip'); if (tip2) tip2.style.display = '';
   var fsb2 = document.getElementById('camFs'); if (fsb2) { fsb2.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(_) {} }
   var fst2 = document.getElementById('camFsTip'); if (fst2) fst2.style.display = 'none';
+  var big2 = document.getElementById('camBigErr'); if (big2) big2.remove();
 }
 const camFs = document.getElementById('camFs');
 camFs.addEventListener('click', async () => {
@@ -200,7 +192,6 @@ document.addEventListener('fullscreenchange', () => {
 });
 camBtn.addEventListener('click', () => {
   if (!window.isSecureContext || !navigator.mediaDevices) {
-    if (TUNNEL_URL.indexOf('http') === 0) { window.location.href = TUNNEL_URL + '/?cam=1'; return; }
     var qbx2 = document.getElementById('qrBox');
     if (qbx2) qbx2.style.display = 'flex';
     return;
