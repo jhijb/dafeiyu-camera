@@ -129,6 +129,15 @@ window.addEventListener('load', function(){
       var _ld = document.getElementById('ldg'); if (_ld) _ld.style.display = 'none';
       window.__l2dSet = setParam;
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
+      window.__l2dExpr = function(name) {
+        try {
+          for (var _a=0; _a<activeKeys.length; _a++) setParam(activeKeys[_a], 0);
+          activeKeys = KEYMAP[name] || [];
+          for (var _b=0; _b<activeKeys.length; _b++) setParam(activeKeys[_b], 1.0);
+          clearTimeout(window.__l2dExprT);
+          window.__l2dExprT = setTimeout(function(){ for (var _c=0; _c<activeKeys.length; _c++) setParam(activeKeys[_c], 0); activeKeys = []; }, 2600);
+        } catch(e) {}
+      };
       window.__l2dGet = function(id) {
         try {
           var mdl = model.internalModel.coreModel.getModel();

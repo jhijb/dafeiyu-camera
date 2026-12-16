@@ -15,7 +15,7 @@ function showCamHelp(msg){
 })();
 
 let camStream = null, camRunning = false, rafId = 0, starting = false;
-let face = null, pose = null, modelsPromise = null, lastVT = -1, lastPose = 0;
+let face = null, pose = null, hand = null, modelsPromise = null, lastVT = -1, lastPose = 0, lastHand = 0, lastGesture = '', gestureStable = 0, poseBodyOk = false;
 let leftUp = false, rightUp = false;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 function setP(id, v) { if (window.__l2dSet) window.__l2dSet(id, v); }
@@ -60,7 +60,7 @@ function applyResult(res) {
   const pitch = clamp(pitchRaw * 3.6, -1, 1);
   const rz = clamp(roll * 1.25, -30, 30);
   tgt.ax = -yaw; tgt.ay = -pitch; tgt.az = -rz;
-  tgt.bx = -yaw; tgt.by = pitch; tgt.bz = -rz;
+  if (!poseBodyOk) { tgt.bx = -yaw; tgt.by = pitch; tgt.bz = -rz; }
   const bs = {};
   if (res.faceBlendshapes && res.faceBlendshapes.length) {
     for (const c of res.faceBlendshapes[0].categories) bs[c.categoryName] = c.score;
@@ -86,13 +86,50 @@ function applyResult(res) {
   tgt.py = clamp((0.5 - lm[1].y) * 20, -6, 6);
 }
 function applyPoseRes(L) {
-  if (!L) return;
+  if (!L) { poseBodyOk = false; return; }
   const lw = L[15], rw = L[16], ls = L[11], rs = L[12];
+  if (ls && rs && ls.visibility > 0.4 && rs.visibility > 0.4) {
+    const smx = (ls.x + rs.x) / 2, smy = (ls.y + rs.y) / 2;
+    const tilt = Math.atan2(rs.y - ls.y, Math.max(0.01, Math.abs(rs.x - ls.x))) * 180 / Math.PI;
+    tgt.bx = clamp((0.5 - smx) * 36, -12, 12);
+    tgt.bz = clamp(tilt * -0.55, -16, 16);
+    tgt.by = clamp((0.42 - smy) * 22, -6, 6);
+    poseBodyOk = true;
+  } else { poseBodyOk = false; }
   let lup = false, rup = false;
   if (lw && ls && lw.visibility > 0.4 && ls.visibility > 0.4 && lw.y < ls.y - 0.10) lup = true;
   if (rw && rs && rw.visibility > 0.4 && rs.visibility > 0.4 && rw.y < rs.y - 0.10) rup = true;
   if (lup !== leftUp) { leftUp = lup; if (window.__l2dMotion) window.__l2dMotion(lup ? 0 : 1); }
   if (rup !== rightUp) { rightUp = rup; if (window.__l2dMotion) window.__l2dMotion(rup ? 2 : 3); }
+}
+function _dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+function classifyHand(lm){
+  if (!lm) return '';
+  var wrist=lm[0];
+  var tips=[8,12,16,20], pips=[6,10,14,18];
+  var ext=[];
+  for (var i=0;i<4;i++) ext.push(_dist(lm[tips[i]], wrist) > _dist(lm[pips[i]], wrist) * 1.12);
+  var thumbExt = _dist(lm[4], wrist) > _dist(lm[3], wrist) * 1.12;
+  var n = ext.filter(Boolean).length;
+  if (ext[0] && ext[1] && !ext[2] && !ext[3]) return 'victory';
+  if (n === 0 && !thumbExt) return 'fist';
+  if (n === 0 && thumbExt) return 'thumb';
+  if (n === 4) return 'open';
+  if (ext[0] && !ext[1] && !ext[2] && !ext[3]) return 'point';
+  return '';
+}
+function applyGesture(g){
+  if (!g) { lastGesture = ''; gestureStable = 0; return; }
+  if (g === lastGesture) gestureStable++; else { lastGesture = g; gestureStable = 1; }
+  if (gestureStable !== 3) return;
+  gestureStable = 0;
+  try {
+    if (g === 'victory' && window.__l2dExpr) window.__l2dExpr('tooth');
+    else if (g === 'fist' && window.__l2dExpr) window.__l2dExpr('angry');
+    else if (g === 'thumb' && window.__l2dExpr) window.__l2dExpr('heart');
+    else if (g === 'point' && window.__l2dExpr) window.__l2dExpr('glasses');
+    else if (g === 'open' && window.__l2dExpr) window.__l2dExpr('blush');
+  } catch(e) {}
 }
 function ensureModels() {
   if (modelsPromise) return modelsPromise;
@@ -109,6 +146,12 @@ function ensureModels() {
         runningMode: 'VIDEO', numPoses: 1
       });
     } catch (e) { pose = null; }
+    try {
+      hand = await MP.HandLandmarker.createFromOptions(fs, {
+        baseOptions: { modelAssetPath: CDN + 'mediapipe/hand_landmarker.task', delegate: 'CPU' },
+        runningMode: 'VIDEO', numHands: 1
+      });
+    } catch (e) { hand = null; }
   })();
   return modelsPromise;
 }
@@ -127,6 +170,14 @@ function loop() {
       try {
         const pr = pose.detectForVideo(camVid, now);
         if (pr && pr.landmarks && pr.landmarks[0]) applyPoseRes(pr.landmarks[0]);
+      } catch (e) {}
+    }
+    if (hand && now - lastHand > 300) {
+      lastHand = now;
+      try {
+        const hr = hand.detectForVideo(camVid, now);
+        if (hr && hr.landmarks && hr.landmarks[0]) applyGesture(classifyHand(hr.landmarks[0]));
+        else applyGesture('');
       } catch (e) {}
     }
   }
