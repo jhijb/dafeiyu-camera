@@ -75,11 +75,9 @@ function showGestureHint(g){
 function applyGesture(g){
   if (!g) { lastGesture=''; gestureStable=0; return; }
   showGestureHint(g);
-  if (window.__rpsActive && (g==='fist'||g==='victory'||g==='open') && window.__rpsInput) { try { window.__rpsInput(g); } catch(e) {} }
   if (g===lastGesture) gestureStable++; else { lastGesture=g; gestureStable=1; }
   if (gestureStable < 2) return;
   gestureStable = 0;
-  if (window.__rpsActive) return;
   try {
     if (g==='victory' && window.__l2dExpr) window.__l2dExpr('tooth');
     else if (g==='fist' && window.__l2dExpr) window.__l2dExpr('angry');

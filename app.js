@@ -15,7 +15,7 @@ window.addEventListener('load', function(){
     cvs.id = 'l2d-canvas';
     cvs.style.cssText = 'position:fixed;right:0;bottom:0;width:'+W+'px;height:'+H+'px;z-index:3;pointer-events:auto;cursor:pointer;';
     document.body.appendChild(cvs);
-    var app = new PIXI.Application({ view: cvs, transparent: true, width: W, height: H, antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true });
+    var app = new PIXI.Application({ view: cvs, transparent: true, width: W, height: H, antialias: true, resolution: window.devicePixelRatio || 1, autoDensity: true, preserveDrawingBuffer: true });
     PIXI.live2d.Live2DModel.from(CDN+'live2d4/dafeiyu.model3.json?v=' + Date.now()).then(function(model){
       var im = model.internalModel || {};
       var mw = model.width || im.width || 1000;
@@ -237,6 +237,19 @@ window.addEventListener('load', function(){
           x.fillStyle = g; x.fillRect(0, 0, W, H);
           x.fillStyle = 'rgba(255,255,255,.35)';
           for (var i = 0; i < 14; i++) { x.beginPath(); x.arc(Math.random()*W, Math.random()*H, 10+Math.random()*40, 0, 6.28); x.fill(); }
+          // 摄像头画面（如果有开摄像头，镜像铺底 -> 真合影）
+          try {
+            var vid = document.getElementById('cam-video');
+            if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {
+              var vw = vid.videoWidth, vh = vid.videoHeight;
+              var vs = Math.max(W / vw, H / vh);
+              var vdw = vw * vs, vdh = vh * vs;
+              x.save(); x.translate(W, 0); x.scale(-1, 1);
+              x.drawImage(vid, (W - vdw) / 2, (H - vdh) / 2, vdw, vdh);
+              x.restore();
+              x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, W, H);
+            }
+          } catch(e) {}
           var sw = cvs.width, sh = cvs.height;
           var sc = Math.max(W / sw, H / sh);
           var dw = sw * sc, dh = sh * sc;
