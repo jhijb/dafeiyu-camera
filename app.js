@@ -175,7 +175,7 @@ window.addEventListener('load', function(){
       var _affBadge = document.createElement('div');
       _affBadge.id = 'affBadge';
       document.body.appendChild(_affBadge);
-      function _renderAff(){ _affBadge.textContent = '♡ 好感度 ' + _aff; }
+      function _renderAff(){ try { var _own = !!localStorage.getItem('dafeiyu_owner_token'); _affBadge.textContent = _own ? '♡ 好感度 ∞' : '♡ 好感度 ' + _aff; } catch(e) { _affBadge.textContent = '♡ 好感度 ' + _aff; } }
       _renderAff();
       function _heartAt(x, y){
         try {
@@ -195,6 +195,7 @@ window.addEventListener('load', function(){
       var _talkUntil = 0;
       var CHAT_BRIDGE = 'https://cookbook-further-dakota-ears.trycloudflare.com';
       try { var _q = new URLSearchParams(location.search); var _ot = _q.get('owner'); if (_ot) { localStorage.setItem('dafeiyu_owner_token', _ot); _q.delete('owner'); var _qs = _q.toString(); history.replaceState(null, '', location.pathname + (_qs ? '?' + _qs : '') + location.hash); } } catch(e) {}
+      try { if (typeof _renderAff === 'function') _renderAff(); } catch(e) {}
       var CHAT_KEY = localStorage.getItem('dafeiyu_owner_token') ? 'dafeiyu_chat_owner_v2' : 'dafeiyu_chat_guest_v2';
       var CID = localStorage.getItem('dafeiyu_guest_id') || '';
       if (!CID) { CID = Math.random().toString(16).slice(2, 8); try { localStorage.setItem('dafeiyu_guest_id', CID); } catch(e) {} }
