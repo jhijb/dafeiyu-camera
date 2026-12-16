@@ -199,7 +199,7 @@ window.addEventListener('load', function(){
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
-      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><span style="display:flex;gap:6px"><button id="chatLogsBtn" title="访客消息" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">访客</button><button id="chatClose" aria-label="关闭">✕</button></span></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
+      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><span style="display:flex;gap:6px"><button id="chatLogsBtn" title="访客聊天记录" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">记录</button><button id="chatClose" aria-label="关闭">✕</button></span></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
       document.body.appendChild(_chatPanel);
       var _chatMsgsEl = document.getElementById('chatMsgs');
       var _chatInput = document.getElementById('chatInput');
