@@ -155,11 +155,10 @@ window.addEventListener('load', function(){
                 var vs = _noseCore.getDrawableVertexPositions(_noseDi);
                 var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
                 for (var _k=0; _k<vs.length; _k+=2) { var vx=vs[_k], vy=vs[_k+1]; if (vx<minx)minx=vx; if (vx>maxx)maxx=vx; if (vy<miny)miny=vy; if (vy>maxy)maxy=vy; }
-                var lt=model.internalModel.localTransform, wt=model.worldTransform;
-                var gp=wt.apply(lt.apply(new PIXI.Point((minx+maxx)/2,(miny+maxy)/2)));
-                var pA=wt.apply(lt.apply(new PIXI.Point(minx,miny)));
-                var pB=wt.apply(lt.apply(new PIXI.Point(maxx,maxy)));
-                var nw=Math.abs(pB.x-pA.x), nh=Math.abs(pB.y-pA.y);
+                var cxm=(minx+maxx)/2, cym=(miny+maxy)/2;
+                var lxp=(cxm*0.5+0.5)*mw, lyp=(0.5-cym*0.5)*mh;
+                var gp=model.toGlobal(new PIXI.Point(lxp,lyp));
+                var nw=(maxx-minx)*0.5*mw*model.scale.x, nh=(maxy-miny)*0.5*mh*model.scale.y;
                 _nctx.drawImage(_noseImg, rc.left+gp.x-nw/2, rc.top+gp.y-nh/2, nw, nh);
               } else {
                 var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.2148));
@@ -169,7 +168,10 @@ window.addEventListener('load', function(){
             }
           } catch(e) {}
         };
-        if (app && app.ticker) app.ticker.add(_noseTickerFn); else requestAnimationFrame(_noseTickerFn);
+        if (app && app.ticker) {
+          try { model.autoUpdate = false; } catch(e) {}
+          app.ticker.add(function(dt){ try { model.update(app.ticker.deltaMS); } catch(e) {} _noseTickerFn(); });
+        } else requestAnimationFrame(_noseTickerFn);
       } catch(e) {}
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
       window.__l2dGet = function(id) {
