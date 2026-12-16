@@ -1,4 +1,9 @@
 const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
+const _IC_CAM='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h3l1.6-2.2h7.8L17.5 8.5h3v10h-17z"/><circle cx="12" cy="13.2" r="3.3"/></svg>';
+const _IC_STOP='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+const _IC_ERR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 7v6M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>';
+const _IC_FS_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const _IC_FS_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const camBtn = document.getElementById('camBtn');
 const camVid = document.getElementById('cam-video');
 let worker = null, workerReady = null, camStream = null, camRunning = false, rafId = 0, starting = false;
@@ -66,7 +71,7 @@ function applyPoseRes(L) {
 function showGestureHint(g){
   try {
     var h=document.getElementById('gestHint');
-    if(!h){ h=document.createElement('div'); h.id='gestHint'; h.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:214px;z-index:8;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:800;color:#4b4a86;background:rgba(255,255,255,.75);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(140,140,220,.25);pointer-events:none;display:none'; document.body.appendChild(h); }
+    if(!h){ h=document.createElement('div'); h.id='gestHint'; h.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:214px;z-index:8;padding:5px 14px;border-radius:2px;font-size:11px;font-weight:600;letter-spacing:1px;color:#2f4050;background:#fbf7ee;border:1px solid rgba(47,64,80,.16);box-shadow:0 6px 16px rgba(60,72,86,.12);pointer-events:none;display:none'; document.body.appendChild(h); }
     var m={victory:'✌️ 剪刀手',fist:'✊ 握拳',thumb:'👍 点赞',open:'✋ 张开手掌',point:'👆 食指'};
     h.textContent='识别到：'+(m[g]||g); h.style.display='block';
     clearTimeout(window.__gestHintT); window.__gestHintT=setTimeout(function(){ h.style.display='none'; },1200);
@@ -89,13 +94,13 @@ function applyGesture(g){
 function showCamHelp(msg){
   try{
     var d=document.getElementById('camHelp');
-    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.94);border:1.5px solid #ffd3ea;box-shadow:0 10px 26px rgba(170,150,255,.28);color:#5a5f9e;font-size:12.5px;line-height:1.7;text-align:center'; document.body.appendChild(d); }
+    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:8;max-width:min(340px,90vw);padding:14px 20px;border-radius:4px;background:#fbf7ee;border:1px solid rgba(47,64,80,.16);box-shadow:0 10px 24px rgba(60,72,86,.10);color:#2f4050;font-size:11.5px;line-height:1.95;letter-spacing:.4px;text-align:center'; document.body.appendChild(d); }
     d.innerHTML=msg; d.style.display='block';
   }catch(_){}
 }
 (function(){
   if(!window.isSecureContext || !navigator.mediaDevices){ showCamHelp('摄像头需要在 HTTPS 页面使用'); return; }
-  showCamHelp('点左下角 🎥 开始 · 歪头/眨眼/张嘴/挑眉/举手她会学你<br>手势：✌️兔牙 ✊生气 👍爱心 👆眼镜 ✋脸红');
+  showCamHelp('<b>点左下角相机，让她悄悄学你</b><br>歪头、眨眼、张嘴、挑眉、举手<br><span class="how-g">✌️ 兔牙　✊ 生气　👍 爱心　👆 眼镜　✋ 脸红</span>');
 })();
 function ensureWorker() {
   if (workerReady) return workerReady;
@@ -140,7 +145,7 @@ async function startCam() {
   if (starting || camRunning) return;
   starting = true;
   try {
-    camBtn.textContent = '⏳';
+    camBtn.innerHTML = '<span class="cam-spin"></span>';
     await Promise.race([ensureWorker(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('模型加载超时')); }, 60000); })]);
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 30 } }, audio: false });
     camVid.srcObject = camStream;
@@ -149,18 +154,18 @@ async function startCam() {
     camRunning = true;
     try { sessionStorage.removeItem('camStopped'); } catch(_) {}
     camBtn.classList.add('on');
-    camBtn.textContent = '⏹';
+    camBtn.innerHTML = _IC_STOP;
     var hlp = document.getElementById('camHelp'); if (hlp) hlp.style.display = 'none';
     var tip = document.getElementById('camTip'); if (tip) tip.style.display = 'none';
     var fsb = document.getElementById('camFs'); if (fsb) fsb.style.display = 'flex';
-    var fst = document.getElementById('camFsTip'); if (fst) { fst.textContent = '点它全屏'; fst.style.display = 'block'; }
+    var fst = document.getElementById('camFsTip'); if (fst) { fst.textContent = '全屏观看'; fst.style.display = 'block'; }
     loop();
     starting = false;
   } catch (e) {
     starting = false;
     camRunning = false;
     camBtn.classList.remove('on');
-    camBtn.textContent = '⚠️';
+    camBtn.innerHTML = _IC_ERR;
     try {
       var em = (e && e.name === 'NotAllowedError') ? '摄像头权限被拒绝：请在浏览器的网站设置里把摄像头改为「允许」，然后重新打开页面。'
         : (e && e.name === 'NotFoundError') ? '没有检测到摄像头设备。'
@@ -184,7 +189,7 @@ function stopCam() {
   for (const k in cur) cur[k] = (k === 'eL' || k === 'eR') ? 1 : 0;
   applyPose();
   camBtn.classList.remove('on');
-  camBtn.textContent = '🎥';
+  camBtn.innerHTML = _IC_CAM;
   try { sessionStorage.setItem('camStopped', '1'); } catch(_) {}
   var tip2 = document.getElementById('camTip'); if (tip2) tip2.style.display = '';
   var hlp2 = document.getElementById('camHelp'); if (hlp2) hlp2.style.display = 'block';
@@ -204,12 +209,12 @@ camFs.addEventListener('click', async () => {
 });
 document.addEventListener('fullscreenchange', () => {
   const on = !!document.fullscreenElement;
-  camFs.textContent = on ? '🗗' : '⛶';
-  var fst3 = document.getElementById('camFsTip'); if (fst3) fst3.textContent = on ? '点它退出全屏' : '点它全屏';
+  camFs.innerHTML = on ? _IC_FS_ON : _IC_FS_OFF;
+  var fst3 = document.getElementById('camFsTip'); if (fst3) fst3.textContent = on ? '退出全屏' : '全屏观看';
   document.body.classList.toggle('l2d-full', on);
   var _bb = document.getElementById('bustBtn');
   if (_bb) {
-    _bb.style.cssText = 'position:fixed!important;right:16px!important;left:auto!important;bottom:150px!important;top:auto!important;z-index:7;width:46px!important;height:46px!important;padding:0!important;border-radius:50%!important;font-size:20px!important;line-height:1!important;font-weight:800;letter-spacing:0!important;color:#5a5f9e!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 8px 22px rgba(140,140,220,.28),inset 0 1px 0 rgba(255,255,255,.95)!important;transform:none!important;display:' + (on ? 'flex' : 'none') + '!important;align-items:center!important;justify-content:center!important;cursor:pointer;';
+    _bb.style.cssText = 'position:fixed!important;right:18px!important;left:auto!important;bottom:150px!important;top:auto!important;z-index:7;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:1!important;color:#f7f2e7!important;background:#2f4050!important;border:1px solid rgba(47,64,80,.95)!important;box-shadow:0 0 0 3px rgba(247,242,231,.75),0 8px 20px rgba(47,64,80,.22)!important;transform:none!important;display:' + (on ? 'flex' : 'none') + '!important;align-items:center!important;justify-content:center!important;cursor:pointer;';
   }
   if (window.__l2dFullscreen) window.__l2dFullscreen(on);
 });
