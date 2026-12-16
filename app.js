@@ -209,7 +209,8 @@ window.addEventListener('load', function(){
         } catch(e) { return null; }
       }
       function _renderChat() {
-        if (!_chatHist.length) _chatHist.push({ role: 'assistant', content: '船长～你回来啦，大肥鱼一直都在这里等你哦♡' });
+        if (!_chatHist.length) _chatHist.push({ role: 'assistant', content: '船长～你回来啦，我一直都在这里等你哦♡' });
+        if (_chatHist[0] && /大肥鱼一直都在这里等你哦/.test(_chatHist[0].content)) { _chatHist[0].content = '船长～你回来啦，我一直都在这里等你哦♡'; _saveChat(); }
         try { _chatMsgsEl.innerHTML = ''; } catch(e) {}
         for (var i = 0; i < _chatHist.length; i++) _addChat(_chatHist[i].role === 'user' ? 'user' : 'assistant', _chatHist[i].content);
       }
@@ -235,7 +236,7 @@ window.addEventListener('load', function(){
         var typing = document.createElement('div'); typing.className = 'chat-typing'; typing.textContent = '大肥鱼正在想…';
         try { _chatMsgsEl.appendChild(typing); _chatMsgsEl.scrollTop = _chatMsgsEl.scrollHeight; } catch(e) {}
         if (_chatSend) _chatSend.disabled = true;
-        var sys = '你是“大肥鱼”，住在向阳岛的一只蓝发鲸鱼女仆，性格可爱、黏人、俏皮，喜欢叫对方“船长”。请用简短自然的中文口语回复，1到2句话，不要用markdown，不要长篇大论。';
+        var sys = '你是“大肥鱼”，住在向阳岛的一只蓝发鲸鱼女仆，性格可爱、黏人、俏皮，喜欢叫对方“船长”。说话时用第一人称“我”自称，不要用第三人称“大肥鱼”称呼自己。请用简短自然的中文口语回复，1到2句话，不要用markdown，不要长篇大论。';
         var msgs = [{ role: 'system', content: sys }].concat(_chatHist.slice(-8));
         fetch('https://text.pollinations.ai/openai', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
