@@ -146,7 +146,7 @@ window.addEventListener('load', function(){
           if (_pids && _pp) { for (var _a=0; _a<_pids.length; _a++) { if (String(_pids[_a])==='Part46') { _pi=_a; break; } } }
           if (_pi>=0 && _pp) { for (var _b=0; _b<_pp.length; _b++) { if (_pp[_b]===_pi) { _noseDi=_b; break; } } }
         } catch(e) {}
-        (function drawNose(){
+        var _noseTickerFn = function drawNose(){
           try {
             _nctx.clearRect(0,0,window.innerWidth,window.innerHeight);
             if (model.visible && _noseImg.complete && _noseImg.naturalWidth>0) {
@@ -167,8 +167,8 @@ window.addEventListener('load', function(){
               }
             }
           } catch(e) {}
-          requestAnimationFrame(drawNose);
-        })();
+        };
+        if (app && app.ticker) app.ticker.add(_noseTickerFn); else requestAnimationFrame(_noseTickerFn);
       } catch(e) {}
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
       window.__l2dGet = function(id) {
