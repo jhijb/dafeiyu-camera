@@ -46,7 +46,7 @@ window.addEventListener('load', function(){
       };
       try {
         var cm = model.internalModel.coreModel;
-        
+        cm.setPartOpacityById('Part46', 0); try { cm.setPartOpacityById('Part10', 0); } catch(e) {};
         fetch('l2d-err?m='+encodeURIComponent('hidePart46 ok'));
       } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('hidePart46 fail:'+(e&&e.message||e))); }catch(_){} }
       try {
@@ -127,6 +127,30 @@ window.addEventListener('load', function(){
       }
       var _ld = document.getElementById('ldg'); if (_ld) _ld.style.display = 'none';
       window.__l2dSet = setParam;
+      try {
+        var _nc = document.getElementById('noseCv');
+        if (!_nc) { _nc = document.createElement('canvas'); _nc.id='noseCv'; _nc.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:4;pointer-events:none'; document.body.appendChild(_nc); }
+        var _nctx = _nc.getContext('2d');
+        function _resizeNose(){ var dpr=window.devicePixelRatio||1; _nc.width=Math.floor(window.innerWidth*dpr); _nc.height=Math.floor(window.innerHeight*dpr); _nctx.setTransform(dpr,0,0,dpr,0,0); }
+        _resizeNose(); window.addEventListener('resize', _resizeNose);
+        (function drawNose(){
+          try {
+            _nctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+            if (model.visible) {
+              var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.275));
+              var ax=0, ay=0;
+              try { if (window.__l2dGet) { ax = window.__l2dGet('AngleX')||0; ay = window.__l2dGet('AngleY')||0; } } catch(e) {}
+              var rc = cvs.getBoundingClientRect();
+              var nx = rc.left + pt.x + ax*model.scale.x*mw*0.0012;
+              var ny = rc.top + pt.y + ay*model.scale.y*mh*0.0008;
+              _nctx.save(); _nctx.lineCap='round'; _nctx.strokeStyle='rgba(190,130,145,0.55)'; _nctx.lineWidth=1.6;
+              _nctx.beginPath(); _nctx.moveTo(nx, ny-2.6); _nctx.quadraticCurveTo(nx+1.4, ny+0.4, nx, ny+2.6); _nctx.stroke();
+              _nctx.restore();
+            }
+          } catch(e) {}
+          requestAnimationFrame(drawNose);
+        })();
+      } catch(e) {}
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
       window.__l2dGet = function(id) {
         try {
