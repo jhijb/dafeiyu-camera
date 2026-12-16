@@ -28,10 +28,12 @@ window.addEventListener('load', function(){
       model.x = cx;
       model.y = cy;
       var _bustMode = false;
+      var _SVG_BUST = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.5"/><path d="M4.6 20c0-4 3.3-6.6 7.4-6.6s7.4 2.6 7.4 6.6"/></svg>';
+      var _SVG_FULL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.4" r="2.2"/><path d="M12 6.8v6.6M8.2 9.5h7.6M12 13.4 8.6 19.6M12 13.4l3.4 6.2"/></svg>';
       window.__l2dBustToggle = function() {
         _bustMode = !_bustMode;
         var b = document.getElementById('bustBtn');
-        if (b) { b.textContent = _bustMode ? '🧍' : '👤'; b.title = _bustMode ? '切回全身' : '半身模式'; }
+        if (b) { b.innerHTML = _bustMode ? _SVG_FULL : _SVG_BUST; b.title = _bustMode ? '切回全身' : '半身模式'; }
         if (document.fullscreenElement && window.__l2dFullscreen) window.__l2dFullscreen(true);
       };
       window.__l2dFullscreen = function(on) {
