@@ -117,7 +117,7 @@ function ensureWorker() {
     let inited=false;
     (async()=>{
       try {
-        const src = await (await fetch(CDN + 'mediapipe/cam-worker.js?v=1')).text();
+        const src = await (await fetch('mediapipe/cam-worker.js?v=67')).text();
         const burl = URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
         worker = new Worker(burl);
       } catch(e){ reject(e); return; }
@@ -127,10 +127,15 @@ function ensureWorker() {
         if(m.type==='error'){ if(!inited){ reject(new Error(m.msg)); } inflight=false; return; }
         if(m.type==='result'){
           inflight=false;
-          try{ applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||''); }catch(err){}
+          try{
+            applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||'');
+            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v67 · 跟手中' : 'v67 · 等人脸';
+          }catch(err){
+            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v67 · 写入错误';
+          }
           return;
         }
-        if(m.type==='frameError'){ inflight=false; }
+        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v67 · 识别异常'; }
       };
       worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
       worker.postMessage({type:'init', base: CDN + 'mediapipe/'});
