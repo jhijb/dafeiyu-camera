@@ -20,8 +20,8 @@ self.onmessage = async (e) => {
   if (m.type === 'init') {
     try {
       base = m.base;
-      MP = await import(base + 'vision_bundle.mjs');
-      const fs = await MP.FilesetResolver.forVisionTasks(base + 'wasm');
+      MP = await import('https://testingcf.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fs = await MP.FilesetResolver.forVisionTasks('https://testingcf.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
       face = await MP.FaceLandmarker.createFromOptions(fs, {
         baseOptions: { modelAssetPath: base + 'face_landmarker.task', delegate: 'CPU' },
         runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
