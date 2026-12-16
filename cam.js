@@ -197,7 +197,10 @@ document.addEventListener('fullscreenchange', () => {
   camFs.textContent = on ? '🗗' : '⛶';
   var fst3 = document.getElementById('camFsTip'); if (fst3) fst3.textContent = on ? '点它退出全屏' : '点它全屏';
   document.body.classList.toggle('l2d-full', on);
-  var _bb = document.getElementById('bustBtn'); if (_bb) _bb.style.display = on ? 'flex' : 'none';
+  var _bb = document.getElementById('bustBtn');
+  if (_bb) {
+    _bb.style.cssText = 'position:fixed!important;right:16px!important;left:auto!important;bottom:150px!important;top:auto!important;z-index:7;width:46px!important;height:46px!important;padding:0!important;border-radius:50%!important;font-size:20px!important;line-height:1!important;font-weight:800;letter-spacing:0!important;color:#5a5f9e!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(22px) saturate(180%)!important;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 8px 22px rgba(140,140,220,.28),inset 0 1px 0 rgba(255,255,255,.95)!important;transform:none!important;display:' + (on ? 'flex' : 'none') + '!important;align-items:center!important;justify-content:center!important;cursor:pointer;';
+  }
   if (window.__l2dFullscreen) window.__l2dFullscreen(on);
 });
 camBtn.addEventListener('click', () => {

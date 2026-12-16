@@ -31,7 +31,7 @@ window.addEventListener('load', function(){
       window.__l2dBustToggle = function() {
         _bustMode = !_bustMode;
         var b = document.getElementById('bustBtn');
-        if (b) b.textContent = _bustMode ? '🧍 全身' : '👤 半身';
+        if (b) { b.textContent = _bustMode ? '🧍' : '👤'; b.title = _bustMode ? '切回全身' : '半身模式'; }
         if (document.fullscreenElement && window.__l2dFullscreen) window.__l2dFullscreen(true);
       };
       window.__l2dFullscreen = function(on) {
