@@ -193,6 +193,7 @@ window.addEventListener('load', function(){
       }
       /* ===== 大肥鱼 AI 聊天 ===== */
       var _talkUntil = 0;
+      var CHAT_BRIDGE = 'https://cookbook-further-dakota-ears.trycloudflare.com';
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem('dafeiyu_chat') || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
@@ -236,14 +237,13 @@ window.addEventListener('load', function(){
         var typing = document.createElement('div'); typing.className = 'chat-typing'; typing.textContent = '大肥鱼正在想…';
         try { _chatMsgsEl.appendChild(typing); _chatMsgsEl.scrollTop = _chatMsgsEl.scrollHeight; } catch(e) {}
         if (_chatSend) _chatSend.disabled = true;
-        var sys = '你是“大肥鱼”，住在向阳岛的一只蓝发鲸鱼女仆，性格可爱、黏人、俏皮，喜欢叫对方“船长”。说话时用第一人称“我”自称，不要用第三人称“大肥鱼”称呼自己。请用简短自然的中文口语回复，1到2句话，不要用markdown，不要长篇大论。';
-        var msgs = [{ role: 'system', content: sys }].concat(_chatHist.slice(-8));
-        fetch('https://text.pollinations.ai/openai', {
+        var history = _chatHist.slice(0, -1).slice(-8);
+        fetch(CHAT_BRIDGE + '/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.9 })
+          body: JSON.stringify({ text: text, history: history })
         }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(d){
-            var reply = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
+            var reply = d && d.reply || '';
             reply = String(reply).trim();
             if (!reply) throw new Error('空回复');
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
