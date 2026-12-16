@@ -195,8 +195,9 @@ window.addEventListener('load', function(){
       var _talkUntil = 0;
       var CHAT_BRIDGE = 'https://cookbook-further-dakota-ears.trycloudflare.com';
       try { var _q = new URLSearchParams(location.search); var _ot = _q.get('owner'); if (_ot) { localStorage.setItem('dafeiyu_owner_token', _ot); _q.delete('owner'); var _qs = _q.toString(); history.replaceState(null, '', location.pathname + (_qs ? '?' + _qs : '') + location.hash); } } catch(e) {}
+      var CHAT_KEY = localStorage.getItem('dafeiyu_owner_token') ? 'dafeiyu_chat_owner' : 'dafeiyu_chat_guest';
       var _chatHist = [];
-      try { _chatHist = JSON.parse(localStorage.getItem('dafeiyu_chat') || '[]') || []; } catch(e) { _chatHist = []; }
+      try { _chatHist = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
       _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><button id="chatClose" aria-label="关闭">✕</button></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
       document.body.appendChild(_chatPanel);
@@ -217,7 +218,7 @@ window.addEventListener('load', function(){
         for (var i = 0; i < _chatHist.length; i++) _addChat(_chatHist[i].role === 'user' ? 'user' : 'assistant', _chatHist[i].content);
       }
       function _saveChat() {
-        try { localStorage.setItem('dafeiyu_chat', JSON.stringify(_chatHist.slice(-10))); } catch(e) {}
+        try { localStorage.setItem(CHAT_KEY, JSON.stringify(_chatHist.slice(-10))); } catch(e) {}
       }
       function _chatReact(reply) {
         if (window.__idleWake) window.__idleWake();
