@@ -206,10 +206,22 @@ window.addEventListener('load', function(){
           if (ms) _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, ms);
         } catch(e) {}
       }
+      function _speakOnline(text){
+        try {
+          var au = new Audio('https://dict.youdao.com/dictvoice?le=zh&type=1&audio=' + encodeURIComponent(text));
+          au.preload = 'auto';
+          _sayBusy = true;
+          _showSayBubble('🐋 ' + text, 0);
+          var ended = function(){ _sayBusy = false; try { setParam('ParamMouthOpenY', 0); } catch(e) {} clearTimeout(_sayBubbleT); _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, 900); };
+          au.onended = ended;
+          au.onerror = function(){ ended(); _showSayBubble('语音加载失败，可能网络或服务受限', 2500); };
+          au.play().catch(function(){ ended(); _showSayBubble('语音播放被浏览器拦截，再点一次「说」试试', 2500); });
+        } catch(e) { _showSayBubble('语音加载失败', 2500); }
+      }
       function _speak(text){
         text = String(text || '').trim();
         if (!text) return;
-        if (!('speechSynthesis' in window)) { _showSayBubble('当前浏览器不支持语音合成 😢', 3000); return; }
+        if (!('speechSynthesis' in window)) { _speakOnline(text); return; }
         try { window.speechSynthesis.cancel(); } catch(e) {}
         var u = new SpeechSynthesisUtterance(text);
         u.lang = 'zh-CN'; u.rate = 1.0; u.pitch = 1.35; u.volume = 1;
@@ -223,7 +235,9 @@ window.addEventListener('load', function(){
         _sayBusy = true;
         _showSayBubble('🐋 ' + text, 0);
         var done = function(){ _sayBusy = false; try { setParam('ParamMouthOpenY', 0); } catch(e) {} clearTimeout(_sayBubbleT); _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, 900); };
-        u.onend = done; u.onerror = done;
+        var fellBack = false;
+        u.onend = done;
+        u.onerror = function(){ if (!fellBack) { fellBack = true; _speakOnline(text); } else { done(); } };
         try { window.speechSynthesis.speak(u); } catch(e) { done(); }
         // 保险：某些浏览器 onend 不触发
         clearTimeout(window.__sayWatch);
