@@ -33,9 +33,15 @@
  </div>
  <div class="foot">♡ 玩得开心，别忘了早点回来 ♡</div>
 </div>
-<script src="live2d4/pixi.min.js"></script>
-<script src="live2d4/live2dcubismcore.min.js"></script>
-<script src="live2d4/cubism4.min.js"></script>
+<script src="https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@f6c3b3f/live2d4/pixi.min.js" onerror="this.onerror=null;this.src=this.src.replace('testingcf.jsdelivr.net','gcore.jsdelivr.net')"></script>
+<script src="https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@f6c3b3f/live2d4/live2dcubismcore.min.js" onerror="this.onerror=null;this.src=this.src.replace('testingcf.jsdelivr.net','gcore.jsdelivr.net')"></script>
+<script src="https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@f6c3b3f/live2d4/cubism4.min.js" onerror="this.onerror=null;this.src=this.src.replace('testingcf.jsdelivr.net','gcore.jsdelivr.net')"></script>
+<script>
+if(!(window.PIXI&&PIXI.live2d)){
+  var _b='https://gcore.jsdelivr.net/gh/jhijb/dafeiyu-camera@f6c3b3f/live2d4/';
+  document.write('<script src="'+_b+'pixi.min.js"><'+'/script><script src="'+_b+'live2dcubismcore.min.js"><'+'/script><script src="'+_b+'cubism4.min.js"><'+'/script>');
+}
+</script>
 <script src="app.js?v=9"></script>
 <script src="app2.js?v=9"></script>
 <button class="cam-btn" id="camBtn" title="跟着我做表情">🎥</button>
