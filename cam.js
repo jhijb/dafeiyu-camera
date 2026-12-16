@@ -1,22 +1,9 @@
 const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
 const camBtn = document.getElementById('camBtn');
 const camVid = document.getElementById('cam-video');
-
-function showCamHelp(msg){
-  try{
-    var d=document.getElementById('camHelp');
-    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.94);border:1.5px solid #ffd3ea;box-shadow:0 10px 26px rgba(170,150,255,.28);color:#5a5f9e;font-size:12.5px;line-height:1.7;text-align:center'; document.body.appendChild(d); }
-    d.innerHTML=msg; d.style.display='block';
-  }catch(_){}
-}
-(function(){
-  if(!window.isSecureContext || !navigator.mediaDevices){ showCamHelp('摄像头需要在 HTTPS 页面使用'); return; }
-  showCamHelp('点左下角 🎥 开始 · 摄像头里做表情：<br>歪头、眨眼、张嘴、挑眉、举手，她会学你');
-})();
-
-let camStream = null, camRunning = false, rafId = 0, starting = false;
-let face = null, pose = null, hand = null, modelsPromise = null, lastVT = -1, lastPose = 0, lastHand = 0, lastGesture = '', gestureStable = 0, poseBodyOk = false;
-let leftUp = false, rightUp = false;
+let worker = null, workerReady = null, camStream = null, camRunning = false, rafId = 0, starting = false;
+let inflight = false, lastVT = -1, lastSend = 0, leftUp = false, rightUp = false, poseBodyOk = false;
+let lastGesture = '', gestureStable = 0;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 function setP(id, v) { if (window.__l2dSet) window.__l2dSet(id, v); }
 
@@ -50,136 +37,93 @@ function resetTargets(){
   tgt.ax=0;tgt.ay=0;tgt.az=0;tgt.bx=0;tgt.by=0;tgt.bz=0;tgt.eL=1;tgt.eR=1;tgt.mo=0;tgt.mf=0;
   tgt.bl=0;tgt.br=0;tgt.blA=0;tgt.brA=0;tgt.ebx=0;tgt.eby=0;tgt.puck=0;tgt.funnel=0;tgt.puff=0;tgt.tongue=0;tgt.px=0;tgt.py=0;
 }
-function applyResult(res) {
-  if (!res || !res.faceLandmarks || !res.faceLandmarks.length) { resetTargets(); return; }
-  const lm = res.faceLandmarks[0];
-  const yawRaw = ((lm[1].x - (lm[234].x + lm[454].x) / 2) / Math.max(0.01, (lm[454].x - lm[234].x))) * 2;
-  const pitchRaw = ((lm[1].y - (lm[10].y + lm[152].y) / 2) / Math.max(0.01, (lm[152].y - lm[10].y))) * 2;
-  const roll = Math.atan2(lm[263].y - lm[33].y, lm[263].x - lm[33].x) * 180 / Math.PI;
-  const yaw = clamp(yawRaw * 3.6, -1, 1);
-  const pitch = clamp(pitchRaw * 3.6, -1, 1);
-  const rz = clamp(roll * 1.25, -30, 30);
-  tgt.ax = -yaw; tgt.ay = -pitch; tgt.az = -rz;
-  if (!poseBodyOk) { tgt.bx = -yaw; tgt.by = pitch; tgt.bz = -rz; }
-  const bs = {};
-  if (res.faceBlendshapes && res.faceBlendshapes.length) {
-    for (const c of res.faceBlendshapes[0].categories) bs[c.categoryName] = c.score;
-  }
-  tgt.eL = clamp(1 - (bs.eyeBlinkRight || 0) * 1.25, 0, 1.2);
-  tgt.eR = clamp(1 - (bs.eyeBlinkLeft || 0) * 1.25, 0, 1.2);
-  tgt.mo = clamp((bs.jawOpen || 0) * 1.4, 0, 1);
-  tgt.bl = clamp((bs.browInnerUp || 0) * 0.6 + (bs.browOuterUpLeft || 0) - (bs.browDownLeft || 0) * 0.9, -1, 1);
-  tgt.br = clamp((bs.browInnerUp || 0) * 0.6 + (bs.browOuterUpRight || 0) - (bs.browDownRight || 0) * 0.9, -1, 1);
-  tgt.blA = clamp(((bs.browInnerUp || 0) - (bs.browOuterUpLeft || 0)) * 1.2, -1, 1);
-  tgt.brA = clamp(((bs.browInnerUp || 0) - (bs.browOuterUpRight || 0)) * 1.2, -1, 1);
-  tgt.puck = clamp(bs.mouthPucker || 0, 0, 1);
-  tgt.funnel = clamp(bs.mouthFunnel || 0, 0, 1);
-  tgt.puff = clamp(bs.cheekPuff || 0, 0, 1);
-  tgt.tongue = clamp(bs.tongueOut || 0, 0, 1);
-  const frown = ((bs.mouthFrownLeft || 0) + (bs.mouthFrownRight || 0)) / 2;
-  tgt.mf = clamp(((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2 * 1.5 - (bs.mouthPucker || 0) * 0.9 - frown * 0.9, -1, 1);
-  const gx = ((bs.eyeLookOutLeft || 0) + (bs.eyeLookInRight || 0)) - ((bs.eyeLookInLeft || 0) + (bs.eyeLookOutRight || 0));
-  const gy = (((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) - ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0))) / 2;
-  tgt.ebx = clamp(gx * 0.9, -1, 1);
-  tgt.eby = clamp(gy * 0.9, -1, 1);
-  tgt.px = clamp((0.5 - lm[1].x) * 30, -8, 8);
-  tgt.py = clamp((0.5 - lm[1].y) * 20, -6, 6);
+function applyOut(t) {
+  if (!t) { tgt.eL=1; tgt.eR=1; tgt.mo=0; tgt.mf=0; tgt.bl=0; tgt.br=0; tgt.blA=0; tgt.brA=0; tgt.ebx=0; tgt.eby=0; tgt.puck=0; tgt.funnel=0; tgt.puff=0; tgt.px=0; tgt.py=0; tgt.ax=0; tgt.ay=0; tgt.az=0; if(!poseBodyOk){tgt.bx=0;tgt.by=0;tgt.bz=0;} return; }
+  tgt.ax=t.ax; tgt.ay=t.ay; tgt.az=t.az;
+  if(!poseBodyOk){ tgt.bx=t.bx; tgt.by=t.by; tgt.bz=t.bz; }
+  tgt.eL=t.eL; tgt.eR=t.eR; tgt.mo=t.mo; tgt.mf=t.mf;
+  tgt.bl=t.bl; tgt.br=t.br; tgt.blA=t.blA; tgt.brA=t.brA;
+  tgt.ebx=t.ebx; tgt.eby=t.eby; tgt.puck=t.puck; tgt.funnel=t.funnel;
+  tgt.puff=t.puff; tgt.tongue=t.tongue; tgt.px=t.px; tgt.py=t.py;
 }
 function applyPoseRes(L) {
   if (!L) { poseBodyOk = false; return; }
-  const lw = L[15], rw = L[16], ls = L[11], rs = L[12];
-  if (ls && rs && ls.visibility > 0.4 && rs.visibility > 0.4) {
-    const smx = (ls.x + rs.x) / 2, smy = (ls.y + rs.y) / 2;
-    const tilt = Math.atan2(rs.y - ls.y, Math.max(0.01, Math.abs(rs.x - ls.x))) * 180 / Math.PI;
-    tgt.bx = clamp((0.5 - smx) * 36, -12, 12);
-    tgt.bz = clamp(tilt * -0.55, -16, 16);
-    tgt.by = clamp((0.42 - smy) * 22, -6, 6);
+  const ls=L[0], rs=L[1], lw=L[2], rw=L[3];
+  if (ls && rs && ls[2] > 0.4 && rs[2] > 0.4) {
+    const smx=(ls[0]+rs[0])/2, smy=(ls[1]+rs[1])/2;
+    const tilt=Math.atan2(rs[1]-ls[1], Math.max(0.01, Math.abs(rs[0]-ls[0]))) * 180 / Math.PI;
+    tgt.bx=clamp((0.5-smx)*36, -12, 12);
+    tgt.bz=clamp(tilt*-0.55, -16, 16);
+    tgt.by=clamp((0.42-smy)*22, -6, 6);
     poseBodyOk = true;
   } else { poseBodyOk = false; }
-  let lup = false, rup = false;
-  if (lw && ls && lw.visibility > 0.4 && ls.visibility > 0.4 && lw.y < ls.y - 0.10) lup = true;
-  if (rw && rs && rw.visibility > 0.4 && rs.visibility > 0.4 && rw.y < rs.y - 0.10) rup = true;
-  if (lup !== leftUp) { leftUp = lup; if (window.__l2dMotion) window.__l2dMotion(lup ? 0 : 1); }
-  if (rup !== rightUp) { rightUp = rup; if (window.__l2dMotion) window.__l2dMotion(rup ? 2 : 3); }
-}
-function _dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
-function classifyHand(lm){
-  if (!lm) return '';
-  var wrist=lm[0];
-  var tips=[8,12,16,20], pips=[6,10,14,18];
-  var ext=[];
-  for (var i=0;i<4;i++) ext.push(_dist(lm[tips[i]], wrist) > _dist(lm[pips[i]], wrist) * 1.12);
-  var thumbExt = _dist(lm[4], wrist) > _dist(lm[3], wrist) * 1.12;
-  var n = ext.filter(Boolean).length;
-  if (ext[0] && ext[1] && !ext[2] && !ext[3]) return 'victory';
-  if (n === 0 && !thumbExt) return 'fist';
-  if (n === 0 && thumbExt) return 'thumb';
-  if (n === 4) return 'open';
-  if (ext[0] && !ext[1] && !ext[2] && !ext[3]) return 'point';
-  return '';
+  let lup=false, rup=false;
+  if (lw && ls && lw[2]>0.4 && ls[2]>0.4 && lw[1] < ls[1]-0.10) lup=true;
+  if (rw && rs && rw[2]>0.4 && rs[2]>0.4 && rw[1] < rs[1]-0.10) rup=true;
+  if (lup !== leftUp) { leftUp=lup; if (window.__l2dMotion) window.__l2dMotion(lup?0:1); }
+  if (rup !== rightUp) { rightUp=rup; if (window.__l2dMotion) window.__l2dMotion(rup?2:3); }
 }
 function applyGesture(g){
-  if (!g) { lastGesture = ''; gestureStable = 0; return; }
-  if (g === lastGesture) gestureStable++; else { lastGesture = g; gestureStable = 1; }
+  if (!g) { lastGesture=''; gestureStable=0; return; }
+  if (g===lastGesture) gestureStable++; else { lastGesture=g; gestureStable=1; }
   if (gestureStable !== 3) return;
   gestureStable = 0;
   try {
-    if (g === 'victory' && window.__l2dExpr) window.__l2dExpr('tooth');
-    else if (g === 'fist' && window.__l2dExpr) window.__l2dExpr('angry');
-    else if (g === 'thumb' && window.__l2dExpr) window.__l2dExpr('heart');
-    else if (g === 'point' && window.__l2dExpr) window.__l2dExpr('glasses');
-    else if (g === 'open' && window.__l2dExpr) window.__l2dExpr('blush');
+    if (g==='victory' && window.__l2dExpr) window.__l2dExpr('tooth');
+    else if (g==='fist' && window.__l2dExpr) window.__l2dExpr('angry');
+    else if (g==='thumb' && window.__l2dExpr) window.__l2dExpr('heart');
+    else if (g==='point' && window.__l2dExpr) window.__l2dExpr('glasses');
+    else if (g==='open' && window.__l2dExpr) window.__l2dExpr('blush');
   } catch(e) {}
 }
-function ensureModels() {
-  if (modelsPromise) return modelsPromise;
-  modelsPromise = (async () => {
-    const MP = await import(''+CDN+'mediapipe/vision_bundle.mjs');
-    const fs = await MP.FilesetResolver.forVisionTasks(''+CDN+'mediapipe/wasm');
-    face = await MP.FaceLandmarker.createFromOptions(fs, {
-      baseOptions: { modelAssetPath: CDN + 'mediapipe/face_landmarker.task', delegate: 'CPU' },
-      runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
-    });
-    try {
-      pose = await MP.PoseLandmarker.createFromOptions(fs, {
-        baseOptions: { modelAssetPath: CDN + 'mediapipe/pose_landmarker_lite.task', delegate: 'CPU' },
-        runningMode: 'VIDEO', numPoses: 1
-      });
-    } catch (e) { pose = null; }
-    try {
-      hand = await MP.HandLandmarker.createFromOptions(fs, {
-        baseOptions: { modelAssetPath: CDN + 'mediapipe/hand_landmarker.task', delegate: 'CPU' },
-        runningMode: 'VIDEO', numHands: 1
-      });
-    } catch (e) { hand = null; }
-  })();
-  return modelsPromise;
+function showCamHelp(msg){
+  try{
+    var d=document.getElementById('camHelp');
+    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92vw;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.94);border:1.5px solid #ffd3ea;box-shadow:0 10px 26px rgba(170,150,255,.28);color:#5a5f9e;font-size:12.5px;line-height:1.7;text-align:center'; document.body.appendChild(d); }
+    d.innerHTML=msg; d.style.display='block';
+  }catch(_){}
+}
+(function(){
+  if(!window.isSecureContext || !navigator.mediaDevices){ showCamHelp('摄像头需要在 HTTPS 页面使用'); return; }
+  showCamHelp('点左下角 🎥 开始 · 歪头/眨眼/张嘴/挑眉/举手她会学你<br>手势：✌️兔牙 ✊生气 👍爱心 👆眼镜 ✋脸红');
+})();
+function ensureWorker() {
+  if (workerReady) return workerReady;
+  workerReady = new Promise((resolve, reject) => {
+    let inited=false;
+    (async()=>{
+      try {
+        const src = await (await fetch(CDN + 'mediapipe/cam-worker.js?v=1')).text();
+        const burl = URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+        worker = new Worker(burl);
+      } catch(e){ reject(e); return; }
+      worker.onmessage = (e)=>{
+        const m=e.data;
+        if(m.type==='ready'){ inited=true; resolve(); return; }
+        if(m.type==='error'){ if(!inited){ reject(new Error(m.msg)); } inflight=false; return; }
+        if(m.type==='result'){
+          inflight=false;
+          try{ applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||''); }catch(err){}
+          return;
+        }
+        if(m.type==='frameError'){ inflight=false; }
+      };
+      worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
+      worker.postMessage({type:'init', base: CDN + 'mediapipe/'});
+    })();
+  });
+  return workerReady;
 }
 function loop() {
   if (!camRunning) return;
   applyPose();
   const now = performance.now();
-  if (face && camVid.readyState >= 2 && camVid.currentTime !== lastVT) {
-    lastVT = camVid.currentTime;
-    try {
-      const res = face.detectForVideo(camVid, now);
-      applyResult(res);
-    } catch (e) {}
-    if (pose && now - lastPose > 800) {
-      lastPose = now;
-      try {
-        const pr = pose.detectForVideo(camVid, now);
-        if (pr && pr.landmarks && pr.landmarks[0]) applyPoseRes(pr.landmarks[0]);
-      } catch (e) {}
-    }
-    if (hand && now - lastHand > 300) {
-      lastHand = now;
-      try {
-        const hr = hand.detectForVideo(camVid, now);
-        if (hr && hr.landmarks && hr.landmarks[0]) applyGesture(classifyHand(hr.landmarks[0]));
-        else applyGesture('');
-      } catch (e) {}
-    }
+  if (camVid.readyState >= 2 && camVid.currentTime !== lastVT && !inflight && now - lastSend > 60) {
+    lastVT = camVid.currentTime; lastSend = now; inflight = true;
+    const ts = now;
+    createImageBitmap(camVid).then((bmp)=>{
+      worker.postMessage({type:'frame', bmp, ts}, [bmp]);
+    }).catch(()=>{ inflight=false; });
   }
   rafId = requestAnimationFrame(loop);
 }
@@ -188,7 +132,7 @@ async function startCam() {
   starting = true;
   try {
     camBtn.textContent = '⏳';
-    await Promise.race([ensureModels(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('模型加载超时')); }, 30000); })]);
+    await Promise.race([ensureWorker(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('模型加载超时')); }, 60000); })]);
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30 } }, audio: false });
     camVid.srcObject = camStream;
     await camVid.play();
@@ -214,18 +158,15 @@ async function startCam() {
         : (e && e.name === 'NotReadableError') ? '摄像头被其他应用占用，请关掉其他相机应用后重试。'
         : '摄像头启动失败：' + (e && e.name) + ' ' + (e && e.message);
       var big = document.getElementById('camBigErr');
-      if (!big) { big = document.createElement('div'); big.id = 'camBigErr'; big.style.cssText = 'position:fixed;left:16px;right:16px;top:40%;z-index:9999;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:2px solid #ffb3da;box-shadow:0 16px 40px rgba(120,100,200,.35);color:#5a4a86;font-size:14px;font-weight:700;line-height:1.7;text-align:center'; document.body.appendChild(big); }
+      if (!big) { big = document.createElement('div'); big.id='camBigErr'; big.style.cssText='position:fixed;left:16px;right:16px;top:40%;z-index:9999;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:2px solid #ffb3da;box-shadow:0 16px 40px rgba(120,100,200,.35);color:#5a4a86;font-size:14px;font-weight:700;line-height:1.7;text-align:center'; document.body.appendChild(big); }
       big.textContent = em;
     } catch(_) {}
-    try { fetch('l2d-err?m=' + encodeURIComponent('camError ' + (e && e.name) + ' ' + (e && e.message))); } catch(_) {}
-    if (!navigator.mediaDevices) {
-      alert('此页面是 http，浏览器不允许开摄像头。\\n请改用 HTTPS 地址打开。');
-    }
     try { if (camStream) camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
   }
 }
 function stopCam() {
   camRunning = false;
+  inflight = false;
   leftUp = false; rightUp = false;
   cancelAnimationFrame(rafId);
   try { if (camStream) camStream.getTracks().forEach(t => t.stop()); } catch (_) {}
