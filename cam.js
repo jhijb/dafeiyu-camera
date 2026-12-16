@@ -13,7 +13,7 @@ window.__camApply = applyPose;
 function applyPose(){
   cur.ax += (tgt.ax-cur.ax)*0.55; cur.ay += (tgt.ay-cur.ay)*0.55; cur.az += (tgt.az-cur.az)*0.55;
   cur.bx += (tgt.bx-cur.bx)*0.55; cur.by += (tgt.by-cur.by)*0.55; cur.bz += (tgt.bz-cur.bz)*0.55;
-  cur.eL += (tgt.eL-cur.eL)*0.65; cur.eR += (tgt.eR-cur.eR)*0.65;
+  cur.eL += (tgt.eL-cur.eL)*0.8; cur.eR += (tgt.eR-cur.eR)*0.8;
   cur.mo += (tgt.mo-cur.mo)*0.6; cur.mf += (tgt.mf-cur.mf)*0.6;
   cur.bl += (tgt.bl-cur.bl)*0.5; cur.br += (tgt.br-cur.br)*0.5;
   cur.blA += (tgt.blA-cur.blA)*0.5; cur.brA += (tgt.brA-cur.brA)*0.5;

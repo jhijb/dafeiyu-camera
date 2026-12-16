@@ -63,8 +63,8 @@ self.onmessage = async (e) => {
       t = {
         ax: -yaw, ay: -pitch, az: -rz,
         bx: -yaw, by: pitch, bz: -rz,
-        eL: clamp(1 - (bs.eyeBlinkRight || 0) * 1.25, 0, 1.2),
-        eR: clamp(1 - (bs.eyeBlinkLeft || 0) * 1.25, 0, 1.2),
+        eL: clamp(1 - clamp(((bs.eyeBlinkRight || 0) - 0.12) * 2.3, 0, 1), 0, 1.1),
+        eR: clamp(1 - clamp(((bs.eyeBlinkLeft || 0) - 0.12) * 2.3, 0, 1), 0, 1.1),
         mo: clamp((bs.jawOpen || 0) * 1.4, 0, 1),
         mf: clamp(((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2 * 1.5 - (bs.mouthPucker || 0) * 0.9 - frown * 0.9, -1, 1),
         bl: clamp((bs.browInnerUp || 0) * 0.6 + (bs.browOuterUpLeft || 0) - (bs.browDownLeft || 0) * 0.9, -1, 1),
