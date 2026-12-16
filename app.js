@@ -140,8 +140,9 @@ window.addEventListener('load', function(){
               var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.275));
               var ax=0, ay=0;
               try { if (window.__l2dGet) { ax = window.__l2dGet('AngleX')||0; ay = window.__l2dGet('AngleY')||0; } } catch(e) {}
-              var nx = pt.x + ax*model.scale.x*mw*0.0012;
-              var ny = pt.y + ay*model.scale.y*mh*0.0008;
+              var rc = cvs.getBoundingClientRect();
+              var nx = rc.left + pt.x + ax*model.scale.x*mw*0.0012;
+              var ny = rc.top + pt.y + ay*model.scale.y*mh*0.0008;
               _nctx.save(); _nctx.lineCap='round'; _nctx.strokeStyle='rgba(190,130,145,0.55)'; _nctx.lineWidth=1.6;
               _nctx.beginPath(); _nctx.moveTo(nx, ny-2.6); _nctx.quadraticCurveTo(nx+1.4, ny+0.4, nx, ny+2.6); _nctx.stroke();
               _nctx.restore();
