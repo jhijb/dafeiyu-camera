@@ -393,6 +393,11 @@ window.addEventListener('load', function(){
         } catch(e) {}
       }
       _refreshFaceTag();
+      try {
+        if (localStorage.getItem('dafeiyu_owner_token') && _faceDesc) {
+          fetch(CHAT_BRIDGE + '/owner_face', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: localStorage.getItem('dafeiyu_owner_token') || '', descriptor: _faceDesc }) }).catch(function(){});
+        }
+      } catch(e) {}
       async function _enrollFace(){
         if (!window.__camRunning) { _faceTip('先开摄像头再认脸'); return; }
         _faceTip('正在看你的脸…');
