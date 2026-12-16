@@ -199,7 +199,7 @@ window.addEventListener('load', function(){
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
-      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><button id="chatClose" aria-label="关闭">✕</button></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
+      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><span style="display:flex;gap:6px"><button id="chatLogsBtn" title="访客消息" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">访客</button><button id="chatClose" aria-label="关闭">✕</button></span></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
       document.body.appendChild(_chatPanel);
       var _chatMsgsEl = document.getElementById('chatMsgs');
       var _chatInput = document.getElementById('chatInput');
@@ -264,12 +264,27 @@ window.addEventListener('load', function(){
         _chatPanel.style.display = 'flex';
         setTimeout(function(){ if (_chatInput) _chatInput.focus(); }, 80);
         try {
+          var _lb = document.getElementById('chatLogsBtn'); if (_lb) _lb.style.display = localStorage.getItem('dafeiyu_owner_token') ? 'inline-flex' : 'none';
           var _tok = localStorage.getItem('dafeiyu_owner_token') || '';
           if (_tok) fetch(CHAT_BRIDGE + '/owner_history?token=' + encodeURIComponent(_tok)).then(function(r){ return r.json(); }).then(function(d){ if (d && d.history) { _chatHist = d.history; _saveChat(); _renderChat(); } }).catch(function(){});
         } catch(e) {}
       });
       var _chatClose = document.getElementById('chatClose');
       if (_chatClose) _chatClose.addEventListener('click', function(){ _chatPanel.style.display = 'none'; });
+      var _chatLogsBtn = document.getElementById('chatLogsBtn');
+      if (_chatLogsBtn) _chatLogsBtn.addEventListener('click', function(){
+        var tok = localStorage.getItem('dafeiyu_owner_token') || ''; if (!tok) return;
+        fetch(CHAT_BRIDGE + '/guest_logs?token=' + encodeURIComponent(tok)).then(function(r){ return r.json(); }).then(function(d){
+          var logs = (d && d.logs) || [];
+          try { _chatMsgsEl.innerHTML = ''; } catch(e) {}
+          if (!logs.length) { var x = document.createElement('div'); x.className = 'chat-typing'; x.textContent = '还没有访客消息'; _chatMsgsEl.appendChild(x); return; }
+          logs.slice(-40).forEach(function(l){
+            var dt = new Date((l.t || 0) * 1000);
+            var tm = (dt.getMonth()+1) + '/' + dt.getDate() + ' ' + String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+            _addChat('assistant', '[' + tm + '] 访客说：' + (l.text || '') + '\n我回：' + (l.reply || ''));
+          });
+        }).catch(function(){});
+      });
       if (_chatSend) _chatSend.addEventListener('click', _chatSendNow);
       if (_chatInput) _chatInput.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); _chatSendNow(); } });
 
