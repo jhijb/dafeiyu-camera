@@ -136,19 +136,35 @@ window.addEventListener('load', function(){
         var _nctx = _nc.getContext('2d');
         function _resizeNose(){ var dpr=window.devicePixelRatio||1; _nc.width=Math.floor(window.innerWidth*dpr); _nc.height=Math.floor(window.innerHeight*dpr); _nctx.setTransform(dpr,0,0,dpr,0,0); }
         _resizeNose(); window.addEventListener('resize', _resizeNose);
+        var _noseDi=-1, _noseCore=null;
+        try {
+          _noseCore = model.internalModel.coreModel;
+          var _raw = _noseCore._model || _noseCore;
+          var _pids = _raw.parts && _raw.parts.ids;
+          var _pp = _raw.drawables && _raw.drawables.parentPartIndices;
+          var _pi = -1;
+          if (_pids && _pp) { for (var _a=0; _a<_pids.length; _a++) { if (String(_pids[_a])==='Part46') { _pi=_a; break; } } }
+          if (_pi>=0 && _pp) { for (var _b=0; _b<_pp.length; _b++) { if (_pp[_b]===_pi) { _noseDi=_b; break; } } }
+        } catch(e) {}
         (function drawNose(){
           try {
             _nctx.clearRect(0,0,window.innerWidth,window.innerHeight);
             if (model.visible && _noseImg.complete && _noseImg.naturalWidth>0) {
-              var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.2148));
-              var ax=0, ay=0;
-              try { if (window.__l2dGet) { ax = window.__l2dGet('AngleX')||0; ay = window.__l2dGet('AngleY')||0; } } catch(e) {}
               var rc = cvs.getBoundingClientRect();
-              var nh = (67/7697) * mh * model.scale.y * 1.6;
-              var nw = nh * 27/67;
-              var nx = rc.left + pt.x + ax*model.scale.x*mw*0.0004;
-              var ny = rc.top + pt.y + ay*model.scale.y*mh*0.00025;
-              _nctx.drawImage(_noseImg, nx - nw/2, ny - nh/2, nw, nh);
+              if (_noseDi>=0 && _noseCore) {
+                var vs = _noseCore.getDrawableVertexPositions(_noseDi);
+                var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+                for (var _k=0; _k<vs.length; _k+=2) { var vx=vs[_k], vy=vs[_k+1]; if (vx<minx)minx=vx; if (vx>maxx)maxx=vx; if (vy<miny)miny=vy; if (vy>maxy)maxy=vy; }
+                var cxm=(minx+maxx)/2, cym=(miny+maxy)/2;
+                var lxp=(cxm*0.5+0.5)*mw, lyp=(0.5-cym*0.5)*mh;
+                var gp=model.toGlobal(new PIXI.Point(lxp,lyp));
+                var nw=(maxx-minx)*0.5*mw*model.scale.x, nh=(maxy-miny)*0.5*mh*model.scale.y;
+                _nctx.drawImage(_noseImg, rc.left+gp.x-nw/2, rc.top+gp.y-nh/2, nw, nh);
+              } else {
+                var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.2148));
+                var nh2=(67/7697)*mh*model.scale.y*1.6, nw2=nh2*27/67;
+                _nctx.drawImage(_noseImg, rc.left+pt.x-nw2/2, rc.top+pt.y-nh2/2, nw2, nh2);
+              }
             }
           } catch(e) {}
           requestAnimationFrame(drawNose);

@@ -17,6 +17,20 @@ PIXI.live2d.Live2DModel.from(CDN+'live2d4/dafeiyu.model3.json?v=2').then(m=>{
   const g=c.getContext('2d');
   const img=new Image();
 img.onload=function(){
+  
+  try{
+    var raw=m.internalModel.coreModel._model||m.internalModel.coreModel;
+    var pids=raw.parts&&raw.parts.ids;
+    var pp=raw.drawables&&raw.drawables.parentPartIndices;
+    var pi=-1, di=-1;
+    if(pids&&pp){ for(var a=0;a<pids.length;a++){ if(String(pids[a])==="Part46"){pi=a;break;} } for(var b=0;b<pp.length;b++){ if(pp[b]===pi){di=b;break;} } }
+    var info="pi="+pi+" di="+di;
+    if(di>=0){ var vs=m.internalModel.coreModel.getDrawableVertexPositions(di); var sx=0,sy=0; for(var k=0;k<vs.length;k+=2){sx+=vs[k];sy+=vs[k+1];} var n=vs.length/2; var ax=sx/n, ay=sy/n; info+=" vx="+ax.toFixed(1)+" vy="+ay.toFixed(1)+" n="+n;
+      var gp=m.toGlobal(new PIXI.Point(ax,ay)); g.fillStyle="magenta"; g.beginPath(); g.arc(gp.x,gp.y,8,0,7); g.fill();
+      g.fillStyle="#f0f"; g.fillText(info,10,70);
+    } else { g.fillStyle="#f00"; g.fillText(info,10,70); }
+  }catch(e){ g.fillStyle="#f00"; g.fillText("ERR "+e.message,10,70); }
+
   const p=m.toGlobal(new PIXI.Point(mw*0.5, mh*0.2148));
   const nh=(67/7697)*mh*s; const nw=nh*27/67;
   g.drawImage(img,p.x-nw/2,p.y-nh/2,nw*1.5,nh*1.5);
