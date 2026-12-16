@@ -191,53 +191,6 @@ window.addEventListener('load', function(){
         _heartAt((ev && ev.clientX) || innerWidth/2, (ev && ev.clientY) || innerHeight/2);
         try { window.__l2dExpr('blush'); sayTap('blush'); } catch(e) {}
       }
-      var _photoModal = document.createElement('div'); _photoModal.id = 'photoModal';
-      _photoModal.innerHTML = '<div class="photo-card"><div style="font-weight:800;margin-bottom:10px">📸 和大肥鱼的合影</div><img id="photoImg" alt="合影"><div class="photo-actions"><a class="small-btn" id="photoSave" download="dafeiyu-photo.png">保存图片</a><button class="small-btn" id="photoClose" style="margin-top:0">关闭</button></div></div>';
-      document.body.appendChild(_photoModal);
-      function _makePhoto(){
-        try {
-          var W = 1080, H = 1920;
-          var c = document.createElement('canvas'); c.width = W; c.height = H;
-          var x = c.getContext('2d');
-          var g = x.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#ffe6f4'); g.addColorStop(0.5, '#e9e6ff'); g.addColorStop(1, '#d7ecff');
-          x.fillStyle = g; x.fillRect(0, 0, W, H);
-          x.fillStyle = 'rgba(255,255,255,.35)';
-          for (var i = 0; i < 14; i++) { x.beginPath(); x.arc(Math.random()*W, Math.random()*H, 10+Math.random()*40, 0, 6.28); x.fill(); }
-          // 摄像头画面（如果有开摄像头，镜像铺底 -> 真合影）
-          try {
-            var vid = document.getElementById('cam-video');
-            if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {
-              var vw = vid.videoWidth, vh = vid.videoHeight;
-              var vs = Math.max(W / vw, H / vh);
-              var vdw = vw * vs, vdh = vh * vs;
-              x.save(); x.translate(W, 0); x.scale(-1, 1);
-              x.drawImage(vid, (W - vdw) / 2, (H - vdh) / 2, vdw, vdh);
-              x.restore();
-              x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, W, H);
-            }
-          } catch(e) {}
-          var sw = cvs.width, sh = cvs.height;
-          var sc = Math.max(W / sw, H / sh);
-          var dw = sw * sc, dh = sh * sc;
-          x.drawImage(cvs, (W - dw) / 2, (H - dh) / 2, dw, dh);
-          x.fillStyle = 'rgba(86,72,150,.85)';
-          x.font = '800 42px sans-serif'; x.textAlign = 'center';
-          x.fillText('和 大肥鱼 的合影', W / 2, 90);
-          x.font = '600 24px sans-serif'; x.fillStyle = 'rgba(110,95,180,.7)';
-          var d = new Date(); x.fillText(d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate(), W / 2, H - 50);
-          return c.toDataURL('image/png');
-        } catch(e) { return ''; }
-      }
-      if (_photoBtn) _photoBtn.addEventListener('click', function(){
-        var url = _makePhoto();
-        if (!url) return;
-        var im = document.getElementById('photoImg'); if (im) im.src = url;
-        var sa = document.getElementById('photoSave'); if (sa) { sa.href = url; sa.download = 'dafeiyu-' + Date.now() + '.png'; }
-        _photoModal.style.display = 'flex';
-      });
-      var _pc = document.getElementById('photoClose'); if (_pc) _pc.addEventListener('click', function(){ _photoModal.style.display = 'none'; });
-
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
