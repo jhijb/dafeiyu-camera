@@ -100,7 +100,7 @@ function showCamHelp(msg){
 }
 (function(){
   if(!window.isSecureContext || !navigator.mediaDevices){ showCamHelp('摄像头需要在 HTTPS 页面使用'); return; }
-  showCamHelp('<b>点左下角相机，让她悄悄学你</b><br>歪头、眨眼、张嘴、挑眉、举手<br><span class="how-g">✌️ 兔牙　✊ 生气　👍 爱心　👆 眼镜　✋ 脸红</span>');
+  showCamHelp('<b>点左下角相机，让她学你</b><br><span class="how-g">✌️兔牙　✊生气　👍爱心　👆眼镜　✋脸红</span>');
 })();
 function ensureWorker() {
   if (workerReady) return workerReady;
