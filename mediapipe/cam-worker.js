@@ -66,11 +66,16 @@ self.onmessage = async (e) => {
       const stretch = ((bs.mouthStretchLeft || 0) + (bs.mouthStretchRight || 0)) / 2;
       const gx = ((bs.eyeLookOutLeft || 0) + (bs.eyeLookInRight || 0)) - ((bs.eyeLookInLeft || 0) + (bs.eyeLookOutRight || 0));
       const gy = (((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) - ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0))) / 2;
+      const bl0 = bs.eyeBlinkLeft || 0, br0 = bs.eyeBlinkRight || 0;
+      const bothBlink = (bl0 + br0) / 2;
+      const doBoth = Math.min(bl0, br0) > 0.12;
+      const blL = doBoth ? Math.max(bl0, br0, bothBlink + 0.18) : bl0;
+      const blR = doBoth ? Math.max(bl0, br0, bothBlink + 0.18) : br0;
       t = {
         ax: -yaw, ay: -pitch, az: -rz,
         bx: -yaw, by: pitch, bz: -rz,
-        eL: clamp(1 - clamp(((bs.eyeBlinkRight || 0) - 0.12) * 2.3, 0, 1), 0, 1.1),
-        eR: clamp(1 - clamp(((bs.eyeBlinkLeft || 0) - 0.12) * 2.3, 0, 1), 0, 1.1),
+        eL: clamp(1 - clamp((blR - 0.08) * 3.0, 0, 1), 0, 1.05),
+        eR: clamp(1 - clamp((blL - 0.08) * 3.0, 0, 1), 0, 1.05),
         mo: clamp((bs.jawOpen || 0) * 1.4, 0, 1),
         mf: clamp(((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2 * 1.5 - (bs.mouthPucker || 0) * 0.9 - frown * 0.9, -1, 1),
         bl: clamp((bs.browInnerUp || 0) * 0.6 + (bs.browOuterUpLeft || 0) - (bs.browDownLeft || 0) * 0.9, -1, 1),
