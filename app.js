@@ -140,11 +140,11 @@ window.addEventListener('load', function(){
           try {
             _nctx.clearRect(0,0,window.innerWidth,window.innerHeight);
             if (model.visible && _noseImg.complete && _noseImg.naturalWidth>0) {
-              var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.273));
+              var pt = model.toGlobal(new PIXI.Point(mw*0.5, mh*0.2148));
               var ax=0, ay=0;
               try { if (window.__l2dGet) { ax = window.__l2dGet('AngleX')||0; ay = window.__l2dGet('AngleY')||0; } } catch(e) {}
               var rc = cvs.getBoundingClientRect();
-              var nh = (67/7697) * mh * model.scale.y;
+              var nh = (67/7697) * mh * model.scale.y * 1.6;
               var nw = nh * 27/67;
               var nx = rc.left + pt.x + ax*model.scale.x*mw*0.0008;
               var ny = rc.top + pt.y + ay*model.scale.y*mh*0.0005;
