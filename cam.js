@@ -37,6 +37,7 @@ function applyPose(){
   setP('ParamBrowLAngle', cur.blA); setP('ParamBrowRAngle', cur.brA);
   setP('ParamEyeBallX', -cur.ebx); setP('ParamEyeBallY', cur.eby);
   setP('PositionX', cur.px); setP('PositionY', cur.py);
+  if (window.__autoBlinkUntil && performance.now() < window.__autoBlinkUntil) { setP('ParamEyeLOpen', 0); setP('ParamEyeROpen', 0); }
 }
 function resetTargets(){
   tgt.ax=0;tgt.ay=0;tgt.az=0;tgt.bx=0;tgt.by=0;tgt.bz=0;tgt.eL=1;tgt.eR=1;tgt.mo=0;tgt.mf=0;
@@ -129,13 +130,13 @@ function ensureWorker() {
           inflight=false;
           try{
             applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||'');
-            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v79 · 跟手中' : 'v79 · 等人脸';
+            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v80 · 跟手中' : 'v80 · 等人脸';
           }catch(err){
-            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v79 · 写入错误';
+            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v80 · 写入错误';
           }
           return;
         }
-        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v79 · 识别异常'; }
+        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v80 · 识别异常'; }
       };
       worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
       worker.postMessage({type:'init', base: CDN + 'mediapipe/'});

@@ -333,6 +333,7 @@ window.addEventListener('load', function(){
         }
       }
       function _idleApply(now) {
+        window.__autoBlinkUntil = _idle.blinkUntil;
         if (_idle.blinkUntil > now) {
           setParam('ParamEyeLOpen', 0); setParam('ParamEyeROpen', 0);
         } else if (_idle.doubleBlink && now > _idle.doubleBlink) {
