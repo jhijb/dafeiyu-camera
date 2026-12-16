@@ -43,6 +43,15 @@ function resetTargets(){
   tgt.bl=0;tgt.br=0;tgt.blA=0;tgt.brA=0;tgt.ebx=0;tgt.eby=0;tgt.puck=0;tgt.funnel=0;tgt.puff=0;tgt.tongue=0;tgt.px=0;tgt.py=0;
 }
 function applyOut(t) {
+  if (t && typeof t.teeth === number) {
+    var __tn = performance.now();
+    if (t.teeth > 0.62) {
+      if (__tn - (window.__teethT || 0) > 1300) {
+        window.__teethT = __tn;
+        try { if (window.__l2dExpr) window.__l2dExpr(tooth); } catch(e) {}
+      }
+    }
+  }
   if (!t) { tgt.eL=1; tgt.eR=1; tgt.mo=0; tgt.mf=0; tgt.bl=0; tgt.br=0; tgt.blA=0; tgt.brA=0; tgt.ebx=0; tgt.eby=0; tgt.puck=0; tgt.funnel=0; tgt.puff=0; tgt.px=0; tgt.py=0; tgt.ax=0; tgt.ay=0; tgt.az=0; if(!poseBodyOk){tgt.bx=0;tgt.by=0;tgt.bz=0;} return; }
   tgt.ax=t.ax; tgt.ay=t.ay; tgt.az=t.az;
   if(!poseBodyOk){ tgt.bx=t.bx; tgt.by=t.by; tgt.bz=t.bz; }

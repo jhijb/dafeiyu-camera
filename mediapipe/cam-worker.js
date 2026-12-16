@@ -62,6 +62,8 @@ self.onmessage = async (e) => {
       const bs = {};
       if (res.faceBlendshapes && res.faceBlendshapes.length) for (const c of res.faceBlendshapes[0].categories) bs[c.categoryName] = c.score;
       const frown = ((bs.mouthFrownLeft || 0) + (bs.mouthFrownRight || 0)) / 2;
+      const smile = ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2;
+      const stretch = ((bs.mouthStretchLeft || 0) + (bs.mouthStretchRight || 0)) / 2;
       const gx = ((bs.eyeLookOutLeft || 0) + (bs.eyeLookInRight || 0)) - ((bs.eyeLookInLeft || 0) + (bs.eyeLookOutRight || 0));
       const gy = (((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) - ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0))) / 2;
       t = {
@@ -78,7 +80,8 @@ self.onmessage = async (e) => {
         ebx: clamp(gx * 0.9, -1, 1), eby: clamp(gy * 0.9, -1, 1),
         puck: clamp(bs.mouthPucker || 0, 0, 1), funnel: clamp(bs.mouthFunnel || 0, 0, 1),
         puff: clamp(bs.cheekPuff || 0, 0, 1), tongue: clamp(bs.tongueOut || 0, 0, 1),
-        px: clamp((0.5 - lm[1].x) * 30, -8, 8), py: clamp((0.5 - lm[1].y) * 20, -6, 6)
+        px: clamp((0.5 - lm[1].x) * 30, -8, 8), py: clamp((0.5 - lm[1].y) * 20, -6, 6),
+        teeth: clamp(smile * 0.95 + stretch * 0.95 + (bs.jawOpen || 0) * 0.3 - (bs.mouthPucker || 0) * 0.6 - frown * 0.4, 0, 1)
       };
     }
     if (pose && ts - lastPose > 900) {
