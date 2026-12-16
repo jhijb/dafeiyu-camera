@@ -96,6 +96,7 @@ window.addEventListener('load', function(){
           } catch(e) {}
         }
       }).catch(function(e){ showErr('语音表加载失败: '+(e&&e.message||e)); });
+      try { SAYMAP['主人！你终于来啦！我好想你呀！'] = 'zhuren.mp3'; } catch(e) {}
       function playSay(line) {
         try {
           if (curAudio) { curAudio.pause(); }
@@ -398,10 +399,12 @@ window.addEventListener('load', function(){
       }
       function _faceGreet(){
         try {
-          if (window.__l2dExprMulti) window.__l2dExprMulti(['blush', 'heart']);
+          if (window.__l2dExprMulti) window.__l2dExprMulti(['blush', 'heart', 'tooth']);
           else if (window.__l2dExpr) window.__l2dExpr('heart');
         } catch(e) {}
-        try { if (typeof playSay === 'function') { playSay('你回来啦～'); setTimeout(function(){ try { playSay('在等你呢哦'); } catch(e) {} }, 1500); } } catch(e) {}
+        window.__excitedUntil = performance.now() + 4200;
+        try { if (window.__l2dMotion) { window.__l2dMotion(0); setTimeout(function(){ try { window.__l2dMotion(1); } catch(e) {} }, 1900); } } catch(e) {}
+        try { if (typeof playSay === 'function') { setTimeout(function(){ try { playSay('主人！你终于来啦！我好想你呀！'); } catch(e) {} }, 60); } } catch(e) {}
       }
       var _faceTag = document.createElement('button'); _faceTag.id = 'faceTag';
       _faceTag.style.cssText = 'position:fixed;left:18px;bottom:162px;z-index:8;width:auto;padding:5px 12px;border-radius:2px;font-size:10.5px;letter-spacing:.5px;color:#3e4b68;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);border-left:2px solid #8fc3f2;box-shadow:0 6px 16px rgba(175,190,220,.14);cursor:pointer;display:none';
@@ -454,7 +457,7 @@ window.addEventListener('load', function(){
               var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
               var dist = Math.sqrt(s);
               if (dist < 0.55) {
-                if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); _faceGreet(); }
+                if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：主人回来啦 ✓'); _faceTip('主人！你终于来啦！'); _faceGreet(); }
               } else if (_faceRecognized) {
                 _faceRecognized = false; _setFaceTag('认脸：这张脸不是船长…'); _faceTip('这张脸不是船长…');
               }
@@ -473,7 +476,7 @@ window.addEventListener('load', function(){
               .then(function(r){ return r.json(); })
               .then(function(res){
                 if (res && res.match) {
-                  if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); _faceGreet(); }
+                  if (!_faceRecognized) { _faceRecognized = true; _faceTip('主人！认出你啦！'); _faceGreet(); }
                 } else { _faceRecognized = false; }
               }).catch(function(){});
           }
@@ -525,6 +528,14 @@ window.addEventListener('load', function(){
         if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
         if (_talkUntil > performance.now()) setParam('ParamMouthOpenY', 0.22 + Math.abs(Math.sin(performance.now() / 95)) * 0.5);
         try { _idleTick(performance.now()); _idleApply(performance.now()); } catch(e) {}
+        try {
+          if (window.__excitedUntil && performance.now() < window.__excitedUntil) {
+            var _ep = performance.now() / 115;
+            setParam('ParamBodyAngleZ', Math.sin(_ep) * 9);
+            setParam('ParamAngleZ', Math.sin(_ep * 0.8) * 6);
+            setParam('PositionY', Math.abs(Math.sin(_ep)) * 7);
+          } else if (window.__excitedUntil) window.__excitedUntil = 0;
+        } catch(e) {}
       });
       cvs.addEventListener('pointerdown', function(ev){
         try {
