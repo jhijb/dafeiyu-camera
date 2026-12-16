@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#ffe6f2,#e6f0ff)}canvas#pixi{position:fixed;left:0;top:0}</style>
+<script src="live2d4/pixi.min.js"></script>
+<script src="live2d4/live2dcubismcore.min.js"></script>
+<script src="live2d4/cubism4.min.js"></script></head><body>
+<script>
+const app=new PIXI.Application({width:innerWidth,height:innerHeight,backgroundAlpha:0,antialias:true});
+app.view.id='pixi'; document.body.appendChild(app.view);
+PIXI.live2d.Live2DModel.from('live2d4/dafeiyu.model3.json?v=orig').then(m=>{
+  app.stage.addChild(m);
+  const mw=m.width, mh=m.height;
+  const s=Math.min(innerHeight/mh, innerWidth/mw)*0.95;
+  m.scale.set(s); m.pivot.set(mw/2,mh/2); m.x=innerWidth/2; m.y=innerHeight/2;
+}).catch(e=>{document.title='ERR '+e.message;});
+</script></body></html>
