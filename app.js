@@ -401,6 +401,7 @@ window.addEventListener('load', function(){
           if (!d) { _faceTip('没看到正脸，靠近一点'); return; }
           _faceDesc = d; localStorage.setItem('dafeiyu_face', JSON.stringify(d));
           _faceRecognized = true; _faceTagText = ''; _setFaceTag('认脸：已记住船长的脸 ✓'); _faceTip('已记住船长的脸 ✓');
+          try { fetch(CHAT_BRIDGE + '/owner_face', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: localStorage.getItem('dafeiyu_owner_token') || '', descriptor: d }) }).catch(function(){}); } catch(e) {}
           try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {}
         } catch(e) { _faceTip('认脸模型加载失败，检查网络'); }
       }
@@ -410,23 +411,45 @@ window.addEventListener('load', function(){
       });
       var _faceEnrollBtn = document.getElementById('faceEnrollBtn');
       if (_faceEnrollBtn) _faceEnrollBtn.addEventListener('click', function(){ _enrollFace(); });
+      var _guestFaceHas = false, _guestFaceChecked = false;
       setInterval(async function(){
         try {
-          if (!localStorage.getItem('dafeiyu_owner_token') || !window.__camRunning || !_faceDesc || _faceBusy || !window.faceapi) return;
-          _faceBusy = true;
-          var d = await _faceDescriptor();
-          if (d) {
-            var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
-            var dist = Math.sqrt(s);
-            if (dist < 0.55) {
-              if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
-            } else {
-              if (_faceRecognized) { _faceRecognized = false; _setFaceTag('认脸：这张脸不是船长…'); _faceTip('这张脸不是船长…'); }
+          if (!window.__camRunning || _faceBusy || !window.faceapi) return;
+          var _isOwner = !!localStorage.getItem('dafeiyu_owner_token');
+          if (_isOwner) {
+            if (!_faceDesc) return;
+            _faceBusy = true;
+            var d = await _faceDescriptor();
+            _faceBusy = false;
+            if (d) {
+              var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
+              var dist = Math.sqrt(s);
+              if (dist < 0.55) {
+                if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+              } else if (_faceRecognized) {
+                _faceRecognized = false; _setFaceTag('认脸：这张脸不是船长…'); _faceTip('这张脸不是船长…');
+              }
             }
+            return;
           }
-        } catch(e) {} finally { _faceBusy = false; }
+          if (!_guestFaceChecked) {
+            try { var sr = await fetch(CHAT_BRIDGE + '/face_status'); var sj = await sr.json(); _guestFaceHas = !!(sj && sj.has); _guestFaceChecked = true; } catch(e) { _guestFaceChecked = false; return; }
+          }
+          if (!_guestFaceHas) return;
+          _faceBusy = true;
+          var gd = await _faceDescriptor();
+          _faceBusy = false;
+          if (gd) {
+            fetch(CHAT_BRIDGE + '/face_verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ descriptor: gd }) })
+              .then(function(r){ return r.json(); })
+              .then(function(res){
+                if (res && res.match) {
+                  if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+                } else { _faceRecognized = false; }
+              }).catch(function(){});
+          }
+        } catch(e) { _faceBusy = false; }
       }, 3600);
-
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
