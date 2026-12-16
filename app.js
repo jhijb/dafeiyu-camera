@@ -191,68 +191,6 @@ window.addEventListener('load', function(){
         _heartAt((ev && ev.clientX) || innerWidth/2, (ev && ev.clientY) || innerHeight/2);
         try { window.__l2dExpr('blush'); sayTap('blush'); } catch(e) {}
       }
-      /* ===== 自定义说话（浏览器 TTS） ===== */
-      var _sayBusy = false;
-      var _sayPanel = document.createElement('div'); _sayPanel.id = 'sayPanel';
-      _sayPanel.innerHTML = '<div class="say-card"><h3>💬 想让我说什么？</h3><input id="sayInput" maxlength="80" placeholder="输入一句话，例如：你好呀～"><div class="say-actions"><button class="small-btn" id="sayGo">说</button><button class="small-btn" id="sayClose">关闭</button></div></div>';
-      document.body.appendChild(_sayPanel);
-      var _sayBubble = document.createElement('div'); _sayBubble.id = 'sayBubble';
-      document.body.appendChild(_sayBubble);
-      var _sayBubbleT = null;
-      function _showSayBubble(t, ms){
-        try {
-          _sayBubble.textContent = t; _sayBubble.style.display = 'block';
-          clearTimeout(_sayBubbleT);
-          if (ms) _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, ms);
-        } catch(e) {}
-      }
-      function _speakOnline(text){
-        try {
-          var au = new Audio('https://dict.youdao.com/dictvoice?le=zh&type=1&audio=' + encodeURIComponent(text));
-          au.preload = 'auto';
-          _sayBusy = true;
-          _showSayBubble('🐋 ' + text, 0);
-          var ended = function(){ _sayBusy = false; try { setParam('ParamMouthOpenY', 0); } catch(e) {} clearTimeout(_sayBubbleT); _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, 900); };
-          au.onended = ended;
-          au.onerror = function(){ ended(); _showSayBubble('语音加载失败，可能网络或服务受限', 2500); };
-          au.play().catch(function(){ ended(); _showSayBubble('语音播放被浏览器拦截，再点一次「说」试试', 2500); });
-        } catch(e) { _showSayBubble('语音加载失败', 2500); }
-      }
-      function _speak(text){
-        text = String(text || '').trim();
-        if (!text) return;
-        if (!('speechSynthesis' in window)) { _speakOnline(text); return; }
-        try { window.speechSynthesis.cancel(); } catch(e) {}
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-CN'; u.rate = 1.0; u.pitch = 1.35; u.volume = 1;
-        try {
-          var vs = window.speechSynthesis.getVoices() || [];
-          var zh = null;
-          for (var i = 0; i < vs.length; i++) { if (/^zh/i.test(vs[i].lang)) { zh = vs[i]; break; } }
-          if (!zh) { for (var j = 0; j < vs.length; j++) { if (/Chinese|中文|普通话|Mandarin/i.test(vs[j].name)) { zh = vs[j]; break; } } }
-          if (zh) u.voice = zh;
-        } catch(e) {}
-        _sayBusy = true;
-        _showSayBubble('🐋 ' + text, 0);
-        var done = function(){ _sayBusy = false; try { setParam('ParamMouthOpenY', 0); } catch(e) {} clearTimeout(_sayBubbleT); _sayBubbleT = setTimeout(function(){ _sayBubble.style.display = 'none'; }, 900); };
-        var fellBack = false;
-        u.onend = done;
-        u.onerror = function(){ if (!fellBack) { fellBack = true; _speakOnline(text); } else { done(); } };
-        try { window.speechSynthesis.speak(u); } catch(e) { done(); }
-        // 保险：某些浏览器 onend 不触发
-        clearTimeout(window.__sayWatch);
-        var est = Math.max(2500, text.length * 420);
-        window.__sayWatch = setTimeout(function(){ if (_sayBusy) { try { window.speechSynthesis.cancel(); } catch(e) {} done(); } }, est);
-      }
-      var _sayBtn = document.getElementById('sayBtn');
-      if (_sayBtn) _sayBtn.addEventListener('click', function(){ _sayPanel.style.display = 'flex'; setTimeout(function(){ var inp = document.getElementById('sayInput'); if (inp) inp.focus(); }, 60); });
-      var _sayGo = document.getElementById('sayGo');
-      if (_sayGo) _sayGo.addEventListener('click', function(){ var inp = document.getElementById('sayInput'); _speak(inp ? inp.value : ''); });
-      var _sayInput = document.getElementById('sayInput');
-      if (_sayInput) _sayInput.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); _speak(_sayInput.value); } });
-      var _sayClose = document.getElementById('sayClose');
-      if (_sayClose) _sayClose.addEventListener('click', function(){ _sayPanel.style.display = 'none'; });
-
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
@@ -262,7 +200,6 @@ window.addEventListener('load', function(){
           setParam('Param33', 0.25 + Math.sin(tt * 5) * 0.2);
         }
         if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
-        if (_sayBusy) setParam('ParamMouthOpenY', 0.25 + Math.abs(Math.sin(performance.now() / 90)) * 0.55);
       });
       cvs.addEventListener('pointerdown', function(ev){
         try {
