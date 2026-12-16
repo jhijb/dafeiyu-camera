@@ -152,6 +152,20 @@ window.addEventListener('load', function(){
       var _ld = document.getElementById('ldg'); if (_ld) { _ld.style.transition='opacity .45s ease'; _ld.style.opacity='0'; setTimeout(function(){ _ld.style.display='none'; }, 480); }
       window.__l2dSet = setParam;
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
+      window.__l2dExprMulti = function(names) {
+        try {
+          for (var _a = 0; _a < activeKeys.length; _a++) setParam(activeKeys[_a], 0);
+          var _ks = [];
+          for (var _n = 0; _n < names.length; _n++) {
+            var _arr = KEYMAP[names[_n]] || [];
+            for (var _j = 0; _j < _arr.length; _j++) if (_ks.indexOf(_arr[_j]) < 0) _ks.push(_arr[_j]);
+          }
+          activeKeys = _ks;
+          for (var _b = 0; _b < activeKeys.length; _b++) setParam(activeKeys[_b], 1.0);
+          clearTimeout(window.__l2dExprT);
+          window.__l2dExprT = setTimeout(function(){ for (var _c = 0; _c < activeKeys.length; _c++) setParam(activeKeys[_c], 0); activeKeys = []; }, 3200);
+        } catch(e) {}
+      };
       window.__l2dExpr = function(name) {
         try {
           for (var _a=0; _a<activeKeys.length; _a++) setParam(activeKeys[_a], 0);
@@ -382,6 +396,13 @@ window.addEventListener('load', function(){
         var res = await faceapi.detectSingleFace(vid, opts).withFaceLandmarks().withFaceDescriptor();
         return res ? Array.from(res.descriptor) : null;
       }
+      function _faceGreet(){
+        try {
+          if (window.__l2dExprMulti) window.__l2dExprMulti(['blush', 'heart']);
+          else if (window.__l2dExpr) window.__l2dExpr('heart');
+        } catch(e) {}
+        try { if (typeof playSay === 'function') { playSay('你回来啦～'); setTimeout(function(){ try { playSay('在等你呢哦'); } catch(e) {} }, 1500); } } catch(e) {}
+      }
       var _faceTag = document.createElement('button'); _faceTag.id = 'faceTag';
       _faceTag.style.cssText = 'position:fixed;left:18px;bottom:162px;z-index:8;width:auto;padding:5px 12px;border-radius:2px;font-size:10.5px;letter-spacing:.5px;color:#3e4b68;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);border-left:2px solid #8fc3f2;box-shadow:0 6px 16px rgba(175,190,220,.14);cursor:pointer;display:none';
       document.body.appendChild(_faceTag);
@@ -433,7 +454,7 @@ window.addEventListener('load', function(){
               var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
               var dist = Math.sqrt(s);
               if (dist < 0.55) {
-                if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+                if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); _faceGreet(); }
               } else if (_faceRecognized) {
                 _faceRecognized = false; _setFaceTag('认脸：这张脸不是船长…'); _faceTip('这张脸不是船长…');
               }
@@ -452,7 +473,7 @@ window.addEventListener('load', function(){
               .then(function(r){ return r.json(); })
               .then(function(res){
                 if (res && res.match) {
-                  if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+                  if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); _faceGreet(); }
                 } else { _faceRecognized = false; }
               }).catch(function(){});
           }
