@@ -194,6 +194,7 @@ window.addEventListener('load', function(){
       /* ===== 大肥鱼 AI 聊天 ===== */
       var _talkUntil = 0;
       var CHAT_BRIDGE = 'https://cookbook-further-dakota-ears.trycloudflare.com';
+      try { var _q = new URLSearchParams(location.search); var _ot = _q.get('owner'); if (_ot) { localStorage.setItem('dafeiyu_owner_token', _ot); _q.delete('owner'); var _qs = _q.toString(); history.replaceState(null, '', location.pathname + (_qs ? '?' + _qs : '') + location.hash); } } catch(e) {}
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem('dafeiyu_chat') || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
@@ -241,7 +242,7 @@ window.addEventListener('load', function(){
         var history = _chatHist.slice(0, -1).slice(-8);
         fetch(CHAT_BRIDGE + '/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text, history: history })
+          body: JSON.stringify({ text: text, history: history, token: localStorage.getItem('dafeiyu_owner_token') || '' })
         }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(d){
             var reply = d && d.reply || '';
