@@ -243,7 +243,7 @@ window.addEventListener('load', function(){
         var history = _chatHist.slice(0, -1).slice(-8);
         fetch(CHAT_BRIDGE + '/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text, history: history, token: localStorage.getItem('dafeiyu_owner_token') || '' })
+          body: JSON.stringify({ text: text, history: history, token: localStorage.getItem('dafeiyu_owner_token') || '', state: ((window.__camState ? '摄像头状态：' + window.__camState : '') + (_faceRecognized ? '；已认出船长' : '')) })
         }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(d){
             var reply = d && d.reply || '';

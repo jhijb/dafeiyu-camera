@@ -38,6 +38,20 @@ function applyPose(){
   setP('ParamEyeBallX', -cur.ebx); setP('ParamEyeBallY', cur.eby);
   setP('PositionX', cur.px); setP('PositionY', cur.py);
   if (window.__autoBlinkUntil && performance.now() < window.__autoBlinkUntil) { setP('ParamEyeLOpen', 0); setP('ParamEyeROpen', 0); }
+  try {
+    if (window.__camRunning) {
+      var _st = [];
+      if (cur.eL < 0.4 || cur.eR < 0.4) _st.push('闭眼或眨眼');
+      if (cur.mo > 0.25) _st.push('张着嘴');
+      if (cur.mf > 0.35) _st.push('在笑');
+      if (Math.abs(cur.az) > 6) _st.push('歪着头');
+      if (leftUp) _st.push('举着左手');
+      if (rightUp) _st.push('举着右手');
+      var _gl = { victory: '剪刀手', fist: '握拳', thumb: '竖大拇指', open: '张开手掌', point: '伸食指' };
+      if (lastGesture && _gl[lastGesture]) _st.push('手势是' + _gl[lastGesture]);
+      window.__camState = _st.length ? _st.join('、') : '正看着镜头';
+    } else { window.__camState = ''; }
+  } catch(e) {}
 }
 function resetTargets(){
   tgt.ax=0;tgt.ay=0;tgt.az=0;tgt.bx=0;tgt.by=0;tgt.bz=0;tgt.eL=1;tgt.eR=1;tgt.mo=0;tgt.mf=0;
@@ -130,13 +144,13 @@ function ensureWorker() {
           inflight=false;
           try{
             applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||'');
-            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v82 · 跟手中' : 'v82 · 等人脸';
+            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v83 · 跟手中' : 'v83 · 等人脸';
           }catch(err){
-            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v82 · 写入错误';
+            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v83 · 写入错误';
           }
           return;
         }
-        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v82 · 识别异常'; }
+        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v83 · 识别异常'; }
       };
       worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
       worker.postMessage({type:'init', base: CDN + 'mediapipe/'});
