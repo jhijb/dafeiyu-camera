@@ -119,11 +119,18 @@ window.addEventListener('load', function(){
         clearTimeout(sayTimer);
         sayTimer = setTimeout(function(){ sayEl.style.opacity = '0'; }, 1800);
       }
+      var _pIdx = null, _pVals = null;
       function setParam(id, v) {
         try {
-          var mdl = model.internalModel.coreModel.getModel();
-          var ps = mdl.parameters, ids = ps.ids;
-          for (var i = 0; i < ids.length; i++) if (ids[i] === id) { ps.values[i] = v; break; }
+          if (!_pIdx) {
+            var mdl = model.internalModel.coreModel.getModel();
+            var ids = mdl.parameters.ids;
+            _pVals = mdl.parameters.values;
+            _pIdx = {};
+            for (var i = 0; i < ids.length; i++) _pIdx[ids[i]] = i;
+          }
+          var idx = _pIdx[id];
+          if (idx !== undefined) _pVals[idx] = v;
         } catch(e) {}
       }
       var _ld = document.getElementById('ldg'); if (_ld) _ld.style.display = 'none';

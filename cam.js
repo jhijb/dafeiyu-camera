@@ -116,7 +116,6 @@ function ensureWorker() {
 }
 function loop() {
   if (!camRunning) return;
-  applyPose();
   const now = performance.now();
   if (camVid.readyState >= 2 && camVid.currentTime !== lastVT && !inflight && now - lastSend > 60) {
     lastVT = camVid.currentTime; lastSend = now; inflight = true;
