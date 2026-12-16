@@ -195,7 +195,7 @@ window.addEventListener('load', function(){
       var _talkUntil = 0;
       var CHAT_BRIDGE = 'https://cookbook-further-dakota-ears.trycloudflare.com';
       try { var _q = new URLSearchParams(location.search); var _ot = _q.get('owner'); if (_ot) { localStorage.setItem('dafeiyu_owner_token', _ot); _q.delete('owner'); var _qs = _q.toString(); history.replaceState(null, '', location.pathname + (_qs ? '?' + _qs : '') + location.hash); } } catch(e) {}
-      var CHAT_KEY = localStorage.getItem('dafeiyu_owner_token') ? 'dafeiyu_chat_owner' : 'dafeiyu_chat_guest';
+      var CHAT_KEY = localStorage.getItem('dafeiyu_owner_token') ? 'dafeiyu_chat_owner_v2' : 'dafeiyu_chat_guest_v2';
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
@@ -250,9 +250,9 @@ window.addEventListener('load', function(){
             reply = String(reply).trim();
             if (!reply) throw new Error('空回复');
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
-            _addChat('assistant', reply);
-            _chatHist.push({ role: 'assistant', content: reply });
-            _saveChat(); _chatReact(reply);
+            if (d && d.history && d.history.length) { _chatHist = d.history; _renderChat(); }
+            else { _addChat('assistant', reply); _chatHist.push({ role: 'assistant', content: reply }); _saveChat(); }
+            _chatReact(reply);
           }).catch(function(err){
             if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
             _addChat('assistant', '呜…网络把话吞掉了，再试一次吧（' + ((err && err.message) || '请求失败') + '）');
@@ -263,6 +263,10 @@ window.addEventListener('load', function(){
         _renderChat();
         _chatPanel.style.display = 'flex';
         setTimeout(function(){ if (_chatInput) _chatInput.focus(); }, 80);
+        try {
+          var _tok = localStorage.getItem('dafeiyu_owner_token') || '';
+          if (_tok) fetch(CHAT_BRIDGE + '/owner_history?token=' + encodeURIComponent(_tok)).then(function(r){ return r.json(); }).then(function(d){ if (d && d.history) { _chatHist = d.history; _saveChat(); _renderChat(); } }).catch(function(){});
+        } catch(e) {}
       });
       var _chatClose = document.getElementById('chatClose');
       if (_chatClose) _chatClose.addEventListener('click', function(){ _chatPanel.style.display = 'none'; });
