@@ -137,18 +137,18 @@ function ensureModels() {
     const MP = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
     const fs = await MP.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
     face = await MP.FaceLandmarker.createFromOptions(fs, {
-      baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' },
+      baseOptions: { modelAssetPath: 'CDN + 'mediapipe/face_landmarker.task'', delegate: 'CPU' },
       runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
     });
     try {
       pose = await MP.PoseLandmarker.createFromOptions(fs, {
-        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: 'CPU' },
+        baseOptions: { modelAssetPath: 'CDN + 'mediapipe/pose_landmarker_lite.task'', delegate: 'CPU' },
         runningMode: 'VIDEO', numPoses: 1
       });
     } catch (e) { pose = null; }
     try {
       hand = await MP.HandLandmarker.createFromOptions(fs, {
-        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'CPU' },
+        baseOptions: { modelAssetPath: 'CDN + 'mediapipe/hand_landmarker.task'', delegate: 'CPU' },
         runningMode: 'VIDEO', numHands: 1
       });
     } catch (e) { hand = null; }
