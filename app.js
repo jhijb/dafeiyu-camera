@@ -457,6 +457,41 @@ window.addEventListener('load', function(){
           }
         } catch(e) { _faceBusy = false; }
       }, 3600);
+      /* ===== 石头剪刀布（手势版） ===== */
+      var _RPS = { fists: ['✊','✌️','✋'], player: 0, model: 0, last: 0, lastG: '', busy: false };
+      var _rpsPanel = document.createElement('div'); _rpsPanel.id = 'rpsPanel';
+      _rpsPanel.innerHTML = '<div class="rps-card"><h3>🐋 石头剪刀布</h3><div class="rps-emojis">✊ ✌️ ✋</div><div class="rps-row"><div><div class="lab">你</div><div class="rps-big" id="rpsYou">—</div></div><div class="lab">VS</div><div><div class="lab">我</div><div class="rps-big" id="rpsHer">—</div></div></div><div id="rpsMsg">对着摄像头出拳：✊石头 ✌️剪刀 ✋布</div><div class="rps-score" id="rpsScore">比分 0 : 0</div><button class="rps-close" id="rpsClose">关闭</button></div>';
+      document.body.appendChild(_rpsPanel);
+      function _rpsOpen(on){
+        _rpsPanel.style.display = on ? 'flex' : 'none';
+        window.__rpsActive = on;
+        if (on) { _RPS.lastG = ''; document.getElementById('rpsMsg').textContent = '对着摄像头出拳：✊石头 ✌️剪刀 ✋布'; }
+      }
+      window.__rpsInput = function(g){
+        try {
+          if (!window.__rpsActive || _RPS.busy) return;
+          var now = Date.now();
+          if (g === _RPS.lastG && now - _RPS.last < 2200) return;
+          if (now - _RPS.last < 1200) return;
+          var map = { fist: 0, victory: 1, open: 2 };
+          if (!(g in map)) return;
+          _RPS.last = now; _RPS.lastG = g; _RPS.busy = true;
+          var p = map[g], m = Math.floor(Math.random() * 3);
+          document.getElementById('rpsYou').textContent = _RPS.fists[p];
+          document.getElementById('rpsHer').textContent = _RPS.fists[m];
+          var res;
+          if (p === m) { res = '平局～再来！'; try { window.__l2dExpr('tooth'); } catch(e) {} }
+          else if ((p === 0 && m === 1) || (p === 1 && m === 2) || (p === 2 && m === 0)) { _RPS.player++; res = '你赢啦！我不服～'; try { window.__l2dExpr('angry'); } catch(e) {} }
+          else { _RPS.model++; res = '我赢啦！'; try { window.__l2dExpr('heart'); } catch(e) {} }
+          document.getElementById('rpsMsg').textContent = res;
+          document.getElementById('rpsScore').textContent = '比分 ' + _RPS.player + ' : ' + _RPS.model;
+          setTimeout(function(){ _RPS.busy = false; }, 1000);
+        } catch(e) { _RPS.busy = false; }
+      };
+      var _rpsBtn = document.getElementById('rpsBtn');
+      if (_rpsBtn) _rpsBtn.addEventListener('click', function(){ _rpsOpen(_rpsPanel.style.display !== 'flex'); });
+      var _rpsClose = document.getElementById('rpsClose'); if (_rpsClose) _rpsClose.addEventListener('click', function(){ _rpsOpen(false); });
+
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
