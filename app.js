@@ -46,7 +46,7 @@ window.addEventListener('load', function(){
       };
       try {
         var cm = model.internalModel.coreModel;
-        cm.setPartOpacityById('Part46', 0);
+        cm.setPartOpacityById('Part46', 0.28);
         fetch('l2d-err?m='+encodeURIComponent('hidePart46 ok'));
       } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('hidePart46 fail:'+(e&&e.message||e))); }catch(_){} }
       try {
