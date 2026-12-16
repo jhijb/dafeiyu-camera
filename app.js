@@ -199,7 +199,7 @@ window.addEventListener('load', function(){
       var _chatHist = [];
       try { _chatHist = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]') || []; } catch(e) { _chatHist = []; }
       var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
-      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><span style="display:flex;gap:6px"><button id="chatLogsBtn" title="访客聊天记录" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">记录</button><button id="chatClose" aria-label="关闭">✕</button></span></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
+      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><span style="display:flex;gap:6px"><button id="faceEnrollBtn" title="记住船长的脸" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">认脸</button><button id="chatLogsBtn" title="访客聊天记录" style="display:none;font-size:11px;width:auto;padding:0 9px;border-radius:12px">记录</button><button id="chatClose" aria-label="关闭">✕</button></span></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
       document.body.appendChild(_chatPanel);
       var _chatMsgsEl = document.getElementById('chatMsgs');
       var _chatInput = document.getElementById('chatInput');
@@ -265,6 +265,7 @@ window.addEventListener('load', function(){
         setTimeout(function(){ if (_chatInput) _chatInput.focus(); }, 80);
         try {
           var _lb = document.getElementById('chatLogsBtn'); if (_lb) _lb.style.display = localStorage.getItem('dafeiyu_owner_token') ? 'inline-flex' : 'none';
+          var _fb = document.getElementById('faceEnrollBtn'); if (_fb) _fb.style.display = localStorage.getItem('dafeiyu_owner_token') ? 'inline-flex' : 'none';
           var _tok = localStorage.getItem('dafeiyu_owner_token') || '';
           if (_tok) fetch(CHAT_BRIDGE + '/owner_history?token=' + encodeURIComponent(_tok)).then(function(r){ return r.json(); }).then(function(d){ if (d && d.history) { _chatHist = d.history; _saveChat(); _renderChat(); } }).catch(function(){});
         } catch(e) {}
@@ -348,6 +349,63 @@ window.addEventListener('load', function(){
           setParam('ParamBodyAngleZ', _idle.tilt * 0.5);
         }
       }
+
+      /* ===== 认脸：主人专属 ===== */
+      var FACE_BASE = 'https://testingcf.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+      var _faceDesc = null;
+      try { _faceDesc = JSON.parse(localStorage.getItem('dafeiyu_face') || 'null'); } catch(e) { _faceDesc = null; }
+      var _faceBusy = false, _faceRecognized = false, _faceModelOk = false;
+      var _faceHint = document.createElement('div'); _faceHint.id = 'faceHint';
+      _faceHint.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:176px;z-index:9;padding:5px 14px;border-radius:2px;font-size:11px;font-weight:600;letter-spacing:1px;color:#3e4b68;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.96);box-shadow:0 6px 16px rgba(150,175,220,.14);pointer-events:none;display:none';
+      document.body.appendChild(_faceHint);
+      var _faceHintT = null;
+      function _faceTip(t){
+        try { _faceHint.textContent = t; _faceHint.style.display = 'block'; clearTimeout(_faceHintT); _faceHintT = setTimeout(function(){ _faceHint.style.display = 'none'; }, 2600); } catch(e) {}
+      }
+      async function _faceLoad(){
+        if (_faceModelOk) return true;
+        if (!window.faceapi) throw new Error('no faceapi');
+        await faceapi.nets.tinyFaceDetector.loadFromUri(FACE_BASE);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(FACE_BASE);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(FACE_BASE);
+        _faceModelOk = true; return true;
+      }
+      async function _faceDescriptor(){
+        await _faceLoad();
+        var vid = document.getElementById('cam-video');
+        if (!vid || vid.readyState < 2) return null;
+        var opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 });
+        var res = await faceapi.detectSingleFace(vid, opts).withFaceLandmarks().withFaceDescriptor();
+        return res ? Array.from(res.descriptor) : null;
+      }
+      var _faceEnrollBtn = document.getElementById('faceEnrollBtn');
+      if (_faceEnrollBtn) _faceEnrollBtn.addEventListener('click', async function(){
+        if (!window.__camRunning) { _faceTip('先开摄像头再认脸'); return; }
+        _faceTip('正在看你的脸…');
+        try {
+          var d = await _faceDescriptor();
+          if (!d) { _faceTip('没看到正脸，靠近一点'); return; }
+          _faceDesc = d; localStorage.setItem('dafeiyu_face', JSON.stringify(d));
+          _faceRecognized = true; _faceTip('已记住船长的脸 ✓');
+          try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {}
+        } catch(e) { _faceTip('认脸模型加载失败，检查网络'); }
+      });
+      setInterval(async function(){
+        try {
+          if (!localStorage.getItem('dafeiyu_owner_token') || !window.__camRunning || !_faceDesc || _faceBusy || !window.faceapi) return;
+          _faceBusy = true;
+          var d = await _faceDescriptor();
+          if (d) {
+            var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
+            var dist = Math.sqrt(s);
+            if (dist < 0.55) {
+              if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+            } else {
+              if (_faceRecognized) { _faceRecognized = false; _faceTip('这张脸不是船长…'); }
+            }
+          }
+        } catch(e) {} finally { _faceBusy = false; }
+      }, 3600);
 
       var actionOn = 0;
       app.ticker.add(function(){

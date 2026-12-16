@@ -129,13 +129,13 @@ function ensureWorker() {
           inflight=false;
           try{
             applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||'');
-            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v78 · 跟手中' : 'v78 · 等人脸';
+            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v79 · 跟手中' : 'v79 · 等人脸';
           }catch(err){
-            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v78 · 写入错误';
+            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v79 · 写入错误';
           }
           return;
         }
-        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v78 · 识别异常'; }
+        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v79 · 识别异常'; }
       };
       worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
       worker.postMessage({type:'init', base: CDN + 'mediapipe/'});
