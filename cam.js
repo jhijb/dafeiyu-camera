@@ -129,13 +129,13 @@ function ensureWorker() {
           inflight=false;
           try{
             applyOut(m.t); if(m.pose) applyPoseRes(m.pose); applyGesture(m.gesture||'');
-            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v72 · 跟手中' : 'v72 · 等人脸';
+            var vt=document.getElementById('verTag'); if(vt) vt.textContent = m.t ? 'v73 · 跟手中' : 'v73 · 等人脸';
           }catch(err){
-            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v72 · 写入错误';
+            var vt2=document.getElementById('verTag'); if(vt2) vt2.textContent='v73 · 写入错误';
           }
           return;
         }
-        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v72 · 识别异常'; }
+        if(m.type==='frameError'){ inflight=false; var vt3=document.getElementById('verTag'); if(vt3) vt3.textContent='v73 · 识别异常'; }
       };
       worker.onerror = (e)=>{ if(!inited) reject(new Error(e.message||'worker error')); };
       worker.postMessage({type:'init', base: CDN + 'mediapipe/'});
@@ -165,7 +165,7 @@ async function startCam() {
     camVid.srcObject = camStream;
     await camVid.play();
     camVid.style.display = 'block';
-    camRunning = true;
+    camRunning = true; window.__camRunning = true; if (window.__idleWake) window.__idleWake();
     try { sessionStorage.removeItem('camStopped'); } catch(_) {}
     camBtn.classList.add('on');
     camBtn.innerHTML = _IC_STOP;
@@ -193,7 +193,7 @@ async function startCam() {
   }
 }
 function stopCam() {
-  camRunning = false;
+  camRunning = false; window.__camRunning = false; if (window.__idleWake) window.__idleWake();
   inflight = false;
   leftUp = false; rightUp = false;
   cancelAnimationFrame(rafId);

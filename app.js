@@ -219,6 +219,7 @@ window.addEventListener('load', function(){
         try { localStorage.setItem('dafeiyu_chat', JSON.stringify(_chatHist.slice(-10))); } catch(e) {}
       }
       function _chatReact(reply) {
+        if (window.__idleWake) window.__idleWake();
         _talkUntil = performance.now() + Math.min(7000, Math.max(1800, String(reply).length * 140));
         var ex = '';
         if (/生气|讨厌|哼|不理/.test(reply)) ex = 'angry';
@@ -266,6 +267,67 @@ window.addEventListener('load', function(){
       if (_chatSend) _chatSend.addEventListener('click', _chatSendNow);
       if (_chatInput) _chatInput.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); _chatSendNow(); } });
 
+      /* ===== 自主行为：自己眨眼、看来看去、小表情、小动作、打瞌睡 ===== */
+      var _idle = {
+        last: performance.now(), nextBlink: performance.now() + 2500, blinkUntil: 0, doubleBlink: 0,
+        nextGaze: performance.now() + 3000, gazeTargetX: 0, gazeTargetY: 0, gx: 0, gy: 0,
+        nextExpr: performance.now() + 9000, nextAction: performance.now() + 18000,
+        sleep: false, tilt: 0, yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, ttilt: 0
+      };
+      window.__idleWake = function(){ _idle.last = performance.now(); _idle.sleep = false; };
+      function _idleTick(now) {
+        var dt = now - _idle.last;
+        if (!window.__camRunning) {
+          if (dt > 75000 && !_idle.sleep) { _idle.sleep = true; _idle.tyaw = 6; _idle.tpitch = 8; _idle.ttilt = 4; }
+          if (dt > 120000 && _idle.sleep) { _idle.tyaw = 10; _idle.tpitch = 12; _idle.ttilt = 6; }
+          if (now > _idle.nextGaze) {
+            _idle.nextGaze = now + 2600 + Math.random() * 4200;
+            _idle.gazeTargetX = (Math.random() - 0.5) * 0.9;
+            _idle.gazeTargetY = (Math.random() - 0.5) * 0.5;
+            _idle.tyaw = (Math.random() - 0.5) * 12;
+            _idle.tpitch = (Math.random() - 0.5) * 8;
+            _idle.ttilt = (Math.random() - 0.5) * 8;
+          }
+          _idle.gx += (_idle.gazeTargetX - _idle.gx) * 0.06;
+          _idle.gy += (_idle.gazeTargetY - _idle.gy) * 0.06;
+          _idle.yaw += (_idle.tyaw - _idle.yaw) * 0.04;
+          _idle.pitch += (_idle.tpitch - _idle.pitch) * 0.04;
+          _idle.tilt += (_idle.ttilt - _idle.tilt) * 0.04;
+          if (now > _idle.nextExpr && now > _talkUntil) {
+            _idle.nextExpr = now + 9000 + Math.random() * 13000;
+            var pool = ['blush', 'tooth', 'heart', 'glasses'];
+            var pick = pool[Math.floor(Math.random() * pool.length)];
+            if (window.__l2dExpr) { try { window.__l2dExpr(pick); } catch(e) {} }
+          }
+          if (now > _idle.nextAction) {
+            _idle.nextAction = now + 18000 + Math.random() * 26000;
+            try { if (model && model.motion) { var pickA = Math.random() < 0.5 ? 6 : (Math.floor(Math.random() * 3) * 2); model.motion('Tap', pickA, 2); if (pickA !== 6) setTimeout(function(){ try { model.motion('Tap', pickA + 1, 2); } catch(e) {} }, 3500); } } catch(e) {}
+          }
+        }
+        if (now > _idle.nextBlink) {
+          _idle.nextBlink = now + 2400 + Math.random() * 4200;
+          _idle.blinkUntil = now + 120;
+          if (Math.random() < 0.22) _idle.doubleBlink = now + 260;
+        }
+      }
+      function _idleApply(now) {
+        if (_idle.blinkUntil > now) {
+          setParam('ParamEyeLOpen', 0); setParam('ParamEyeROpen', 0);
+        } else if (_idle.doubleBlink && now > _idle.doubleBlink) {
+          _idle.doubleBlink = 0; _idle.blinkUntil = now + 100;
+        }
+        if (!window.__camRunning) {
+          setParam('ParamEyeLOpen', _idle.sleep ? 0.3 : 1);
+          setParam('ParamEyeROpen', _idle.sleep ? 0.3 : 1);
+          setParam('ParamEyeBallX', _idle.gx);
+          setParam('ParamEyeBallY', _idle.gy);
+          setParam('ParamAngleX', _idle.yaw);
+          setParam('ParamAngleY', _idle.pitch);
+          setParam('ParamAngleZ', _idle.tilt);
+          setParam('ParamBodyAngleZ', _idle.tilt * 0.5);
+        }
+      }
+
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
@@ -276,9 +338,11 @@ window.addEventListener('load', function(){
         }
         if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
         if (_talkUntil > performance.now()) setParam('ParamMouthOpenY', 0.22 + Math.abs(Math.sin(performance.now() / 95)) * 0.5);
+        try { _idleTick(performance.now()); _idleApply(performance.now()); } catch(e) {}
       });
       cvs.addEventListener('pointerdown', function(ev){
         try {
+          if (window.__idleWake) window.__idleWake();
           try {
             var _b = model.getBounds();
             var _r = cvs.getBoundingClientRect();
