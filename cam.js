@@ -180,9 +180,12 @@ function stopCam() {
   var hlp2 = document.getElementById('camHelp'); if (hlp2) hlp2.style.display = 'block';
   var fsb2 = document.getElementById('camFs'); if (fsb2) { fsb2.style.display = 'none'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(_) {} }
   var fst2 = document.getElementById('camFsTip'); if (fst2) fst2.style.display = 'none';
+  var _bb2 = document.getElementById('bustBtn'); if (_bb2) _bb2.style.display = 'none';
   var big2 = document.getElementById('camBigErr'); if (big2) big2.remove();
 }
 const camFs = document.getElementById('camFs');
+var bustBtn = document.getElementById('bustBtn');
+if (bustBtn) bustBtn.addEventListener('click', function(){ if (window.__l2dBustToggle) window.__l2dBustToggle(); });
 camFs.addEventListener('click', async () => {
   try {
     if (!document.fullscreenElement) { await document.documentElement.requestFullscreen(); }
@@ -194,6 +197,7 @@ document.addEventListener('fullscreenchange', () => {
   camFs.textContent = on ? '🗗' : '⛶';
   var fst3 = document.getElementById('camFsTip'); if (fst3) fst3.textContent = on ? '点它退出全屏' : '点它全屏';
   document.body.classList.toggle('l2d-full', on);
+  var _bb = document.getElementById('bustBtn'); if (_bb) _bb.style.display = on ? 'flex' : 'none';
   if (window.__l2dFullscreen) window.__l2dFullscreen(on);
 });
 camBtn.addEventListener('click', () => {

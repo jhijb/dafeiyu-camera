@@ -27,15 +27,29 @@ window.addEventListener('load', function(){
       var cx = W / 2, cy = H - mh * s / 2;
       model.x = cx;
       model.y = cy;
+      var _bustMode = false;
+      window.__l2dBustToggle = function() {
+        _bustMode = !_bustMode;
+        var b = document.getElementById('bustBtn');
+        if (b) b.textContent = _bustMode ? '🧍 全身' : '👤 半身';
+        if (document.fullscreenElement && window.__l2dFullscreen) window.__l2dFullscreen(true);
+      };
       window.__l2dFullscreen = function(on) {
         try {
           if (on) {
             var fw = window.innerWidth, fh = window.innerHeight;
             cvs.style.width = '100vw'; cvs.style.height = '100vh';
             app.renderer.resize(fw, fh);
-            var fs = Math.min(fh / mh, fw / mw) * 0.96;
-            model.scale.set(fs);
-            model.x = fw / 2; model.y = fh / 2;
+            if (_bustMode) {
+              var fs = Math.min(fw / (mw * 0.82), fh / (mh * 0.5)) * 0.98;
+              model.scale.set(fs);
+              model.x = fw / 2;
+              model.y = (mh / 2) * fs + fh * 0.03;
+            } else {
+              var fs2 = Math.min(fh / mh, fw / mw) * 0.96;
+              model.scale.set(fs2);
+              model.x = fw / 2; model.y = fh / 2;
+            }
           } else {
             cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
             app.renderer.resize(W, H);

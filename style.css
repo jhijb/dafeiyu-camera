@@ -108,3 +108,7 @@ button[type=submit],.btn{position:relative;background:linear-gradient(180deg,rgb
 .cam-tip,.cam-fstip,.lockhint,.tip,.badge,.qr-open{background:rgba(255,255,255,.42)!important;backdrop-filter:blur(20px) saturate(170%)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;border:1px solid rgba(255,255,255,.76)!important;box-shadow:0 8px 22px rgba(140,140,220,.15),inset 0 1px 0 rgba(255,255,255,.9)!important}
 #ldg{background:radial-gradient(60% 50% at 12% 8%,rgba(255,190,230,.72),transparent 60%),radial-gradient(55% 45% at 88% 10%,rgba(175,212,255,.78),transparent 60%),radial-gradient(60% 55% at 78% 92%,rgba(206,190,255,.72),transparent 60%),linear-gradient(165deg,#f7f9ff,#edf4ff 50%,#fbf5ff)!important}
 #camBigErr{background:rgba(255,255,255,.62)!important;backdrop-filter:blur(28px) saturate(180%)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;border:1px solid rgba(255,255,255,.82)!important;box-shadow:0 24px 60px rgba(120,130,220,.28),inset 0 1px 0 rgba(255,255,255,.95)!important}
+
+/* bust mode button */
+.cam-bust{position:fixed;right:14px;top:14px;z-index:6;display:none;align-items:center;justify-content:center;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:800;color:#4b4a86;background:rgba(255,255,255,.52);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 26px rgba(140,140,220,.25),inset 0 1px 0 rgba(255,255,255,.95);cursor:pointer}
+.cam-bust:active{transform:scale(.96)}
