@@ -134,8 +134,8 @@ function applyGesture(g){
 function ensureModels() {
   if (modelsPromise) return modelsPromise;
   modelsPromise = (async () => {
-    const MP = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-    const fs = await MP.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const MP = await import(''+CDN+'mediapipe/vision_bundle.mjs');
+    const fs = await MP.FilesetResolver.forVisionTasks(''+CDN+'mediapipe/wasm');
     face = await MP.FaceLandmarker.createFromOptions(fs, {
       baseOptions: { modelAssetPath: CDN + 'mediapipe/face_landmarker.task', delegate: 'CPU' },
       runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true
