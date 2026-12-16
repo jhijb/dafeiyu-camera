@@ -169,6 +169,95 @@ window.addEventListener('load', function(){
         } catch(e) {}
         return null;
       };
+      /* ===== 互动：摸摸头 / 石头剪刀布 / 拍照 ===== */
+      var _aff = 0;
+      try { _aff = parseInt(localStorage.getItem('dafeiyu_aff') || '0', 10) || 0; } catch(e) {}
+      var _affBadge = document.createElement('div');
+      _affBadge.id = 'affBadge';
+      document.body.appendChild(_affBadge);
+      function _renderAff(){ _affBadge.textContent = '♡ 好感度 ' + _aff; }
+      _renderAff();
+      function _heartAt(x, y){
+        try {
+          var s = document.createElement('span'); s.className='heartFly'; s.textContent = Math.random()<0.5?'💗':'💖';
+          s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s);
+          setTimeout(function(){ try{ s.remove(); }catch(e){} }, 1100);
+        } catch(e) {}
+      }
+      function petHead(ev){
+        _aff++; try { localStorage.setItem('dafeiyu_aff', String(_aff)); } catch(e) {}
+        _renderAff();
+        _affBadge.classList.remove('pop'); void _affBadge.offsetWidth; _affBadge.classList.add('pop');
+        _heartAt((ev && ev.clientX) || innerWidth/2, (ev && ev.clientY) || innerHeight/2);
+        try { window.__l2dExpr('blush'); sayTap('blush'); } catch(e) {}
+      }
+      var _RPS = { fists: ['✊','✌️','✋'], names: ['石头','剪刀','布'], player: 0, model: 0, last: 0, busy: false };
+      var _rpsPanel = document.createElement('div'); _rpsPanel.id = 'rpsPanel';
+      _rpsPanel.innerHTML = '<div class="rps-card"><h3>🐋 石头剪刀布</h3><div class="rps-emojis">✊ ✌️ ✋</div><div class="rps-row"><div><div style="font-size:12px;color:#8b83b5">你</div><div class="rps-big" id="rpsYou">—</div></div><div style="font-size:12px;color:#b3a8d8">VS</div><div><div style="font-size:12px;color:#8b83b5">大肥鱼</div><div class="rps-big" id="rpsHer">—</div></div></div><div id="rpsMsg">对着摄像头举手出拳吧！</div><div class="rps-score" id="rpsScore">比分 0 : 0</div><button class="small-btn" id="rpsClose">关闭</button></div>';
+      document.body.appendChild(_rpsPanel);
+      function _rpsMsg(t){ var el = document.getElementById('rpsMsg'); if (el) el.textContent = t; }
+      function _rpsScore(){ var el = document.getElementById('rpsScore'); if (el) el.textContent = '比分 ' + _RPS.player + ' : ' + _RPS.model; }
+      function _rpsOpen(on){
+        _rpsPanel.style.display = on ? 'flex' : 'none';
+        window.__rpsActive = on;
+        if (on) _rpsMsg('对着摄像头出拳：✊ 石头 ✌️ 剪刀 ✋ 布');
+      }
+      window.__rpsInput = function(g){
+        try {
+          if (!window.__rpsActive || _RPS.busy) return;
+          var now = Date.now(); if (now - _RPS.last < 1800) return;
+          var map = { fist: 0, victory: 1, open: 2 };
+          if (!(g in map)) return;
+          _RPS.last = now; _RPS.busy = true;
+          var p = map[g], m = Math.floor(Math.random() * 3);
+          var youEl = document.getElementById('rpsYou'), herEl = document.getElementById('rpsHer');
+          if (youEl) youEl.textContent = _RPS.fists[p];
+          if (herEl) herEl.textContent = _RPS.fists[m];
+          var res;
+          if (p === m) { res = '平局～再来！'; try { window.__l2dExpr('tooth'); } catch(e) {} }
+          else if ((p === 0 && m === 1) || (p === 1 && m === 2) || (p === 2 && m === 0)) { _RPS.player++; res = '你赢啦！她不服～'; try { window.__l2dExpr('angry'); } catch(e) {} }
+          else { _RPS.model++; res = '大肥鱼赢啦！'; try { window.__l2dExpr('heart'); } catch(e) {} }
+          _rpsMsg(res); _rpsScore();
+          setTimeout(function(){ _RPS.busy = false; }, 900);
+        } catch(e) { _RPS.busy = false; }
+      };
+      var _rpsBtn = document.getElementById('rpsBtn'), _photoBtn = document.getElementById('photoBtn');
+      if (_rpsBtn) _rpsBtn.addEventListener('click', function(){ _rpsOpen(_rpsPanel.style.display !== 'flex'); });
+      var _rpsClose = document.getElementById('rpsClose'); if (_rpsClose) _rpsClose.addEventListener('click', function(){ _rpsOpen(false); });
+      var _photoModal = document.createElement('div'); _photoModal.id = 'photoModal';
+      _photoModal.innerHTML = '<div class="photo-card"><div style="font-weight:800;margin-bottom:10px">📸 和大肥鱼的合影</div><img id="photoImg" alt="合影"><div class="photo-actions"><a class="small-btn" id="photoSave" download="dafeiyu-photo.png">保存图片</a><button class="small-btn" id="photoClose" style="margin-top:0">关闭</button></div></div>';
+      document.body.appendChild(_photoModal);
+      function _makePhoto(){
+        try {
+          var W = 1080, H = 1920;
+          var c = document.createElement('canvas'); c.width = W; c.height = H;
+          var x = c.getContext('2d');
+          var g = x.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, '#ffe6f4'); g.addColorStop(0.5, '#e9e6ff'); g.addColorStop(1, '#d7ecff');
+          x.fillStyle = g; x.fillRect(0, 0, W, H);
+          x.fillStyle = 'rgba(255,255,255,.35)';
+          for (var i = 0; i < 14; i++) { x.beginPath(); x.arc(Math.random()*W, Math.random()*H, 10+Math.random()*40, 0, 6.28); x.fill(); }
+          var sw = cvs.width, sh = cvs.height;
+          var sc = Math.max(W / sw, H / sh);
+          var dw = sw * sc, dh = sh * sc;
+          x.drawImage(cvs, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          x.fillStyle = 'rgba(86,72,150,.85)';
+          x.font = '800 42px sans-serif'; x.textAlign = 'center';
+          x.fillText('和 大肥鱼 的合影', W / 2, 90);
+          x.font = '600 24px sans-serif'; x.fillStyle = 'rgba(110,95,180,.7)';
+          var d = new Date(); x.fillText(d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate(), W / 2, H - 50);
+          return c.toDataURL('image/png');
+        } catch(e) { return ''; }
+      }
+      if (_photoBtn) _photoBtn.addEventListener('click', function(){
+        var url = _makePhoto();
+        if (!url) return;
+        var im = document.getElementById('photoImg'); if (im) im.src = url;
+        var sa = document.getElementById('photoSave'); if (sa) { sa.href = url; sa.download = 'dafeiyu-' + Date.now() + '.png'; }
+        _photoModal.style.display = 'flex';
+      });
+      var _pc = document.getElementById('photoClose'); if (_pc) _pc.addEventListener('click', function(){ _photoModal.style.display = 'none'; });
+
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
@@ -179,8 +268,15 @@ window.addEventListener('load', function(){
         }
         if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
       });
-      cvs.addEventListener('pointerdown', function(){
+      cvs.addEventListener('pointerdown', function(ev){
         try {
+          try {
+            var _b = model.getBounds();
+            var _r = cvs.getBoundingClientRect();
+            var _px = (ev.clientX - _r.left) * (app.screen.width / _r.width);
+            var _py = (ev.clientY - _r.top) * (app.screen.height / _r.height);
+            if (_b && _px > _b.x + _b.width*0.22 && _px < _b.x + _b.width*0.78 && _py > _b.y && _py < _b.y + _b.height*0.30) { petHead(ev); return; }
+          } catch(_e) {}
           var name = exprs[Math.floor(Math.random() * exprs.length)];
           for (var a = 0; a < activeKeys.length; a++) setParam(activeKeys[a], 0);
           activeKeys = KEYMAP[name] || [];
