@@ -404,17 +404,7 @@ window.addEventListener('load', function(){
         } catch(e) {}
         window.__excitedUntil = performance.now() + 4200;
         try { if (window.__l2dMotion) { window.__l2dMotion(0); setTimeout(function(){ try { window.__l2dMotion(1); } catch(e) {} }, 1900); } } catch(e) {}
-        try {
-          if (typeof playSay === 'function') {
-            setTimeout(function(){
-              try { playSay('你回来啦～'); } catch(e) {}
-              setTimeout(function(){
-                try { playSay('在等你呢哦'); } catch(e) {}
-                try { if (sayEl) { sayEl.textContent = '主人！你终于来啦！我好想你呀！'; sayEl.style.opacity = '1'; clearTimeout(sayTimer); sayTimer = setTimeout(function(){ sayEl.style.opacity = '0'; }, 2200); } } catch(e) {}
-              }, 1500);
-            }, 60);
-          }
-        } catch(e) {}
+        try { if (typeof playSay === 'function') { setTimeout(function(){ try { playSay('主人！你终于来啦！我好想你呀！'); } catch(e) {} }, 60); } } catch(e) {}
       }
       var _faceTag = document.createElement('button'); _faceTag.id = 'faceTag';
       _faceTag.style.cssText = 'position:fixed;left:18px;bottom:162px;z-index:8;width:auto;padding:5px 12px;border-radius:2px;font-size:10.5px;letter-spacing:.5px;color:#3e4b68;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);border-left:2px solid #8fc3f2;box-shadow:0 6px 16px rgba(175,190,220,.14);cursor:pointer;display:none';
