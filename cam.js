@@ -94,7 +94,7 @@ function applyGesture(g){
 function showCamHelp(msg){
   try{
     var d=document.getElementById('camHelp');
-    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:8;max-width:min(340px,90vw);padding:14px 20px;border-radius:4px;background:#fbf7ee;border:1px solid rgba(47,64,80,.16);box-shadow:0 10px 24px rgba(60,72,86,.10);color:#2f4050;font-size:11.5px;line-height:1.95;letter-spacing:.4px;text-align:center'; document.body.appendChild(d); }
+    if(!d){ d=document.createElement('div'); d.id='camHelp'; d.style.cssText='position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:8;max-width:min(340px,90vw);padding:14px 20px;border-radius:4px;background:#fbf7ee;border:1px solid rgba(47,64,80,.16);box-shadow:0 10px 24px rgba(60,72,86,.10);color:#2f4050;font-size:11.5px;line-height:1.95;letter-spacing:.4px;text-align:center'; document.body.appendChild(d); }
     d.innerHTML=msg; d.style.display='block';
   }catch(_){}
 }
