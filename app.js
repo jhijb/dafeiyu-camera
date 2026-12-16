@@ -41,10 +41,10 @@ window.addEventListener('load', function(){
             cvs.style.width = '100vw'; cvs.style.height = '100vh';
             app.renderer.resize(fw, fh);
             if (_bustMode) {
-              var fs = Math.min(fw / (mw * 0.82), fh / (mh * 0.5)) * 0.98;
+              var fs = (fh / (mh * 0.45)) * 0.98;
               model.scale.set(fs);
               model.x = fw / 2;
-              model.y = (mh / 2) * fs + fh * 0.03;
+              model.y = (mh / 2) * fs + fh * 0.02;
             } else {
               var fs2 = Math.min(fh / mh, fw / mw) * 0.96;
               model.scale.set(fs2);
