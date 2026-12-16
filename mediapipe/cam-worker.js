@@ -3,14 +3,18 @@ let face=null, pose=null, hand=null, lastPose=0, lastHand=0, MP=null, base='';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function classifyHand(lm){
   if(!lm) return '';
-  const w=lm[0], d=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);};
-  const tips=[8,12,16,20], pips=[6,10,14,18], ext=[];
-  for(let i=0;i<4;i++) ext.push(d(lm[tips[i]],w) > d(lm[pips[i]],w)*1.12);
-  const thumbExt = d(lm[4],w) > d(lm[3],w)*1.12;
+  const d=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);};
+  const tips=[8,12,16,20], pips=[6,10,14,18], mcps=[5,9,13,17], ext=[];
+  const palm=0;
+  for(let i=0;i<4;i++){
+    const straight = d(lm[tips[i]],lm[pips[i]]) > d(lm[pips[i]],lm[mcps[i]])*0.85;
+    const far = d(lm[tips[i]],lm[0]) > d(lm[pips[i]],lm[0])*1.05;
+    ext.push(straight && far);
+  }
+  const thumbExt = d(lm[4],lm[2]) > d(lm[3],lm[2])*1.25;
   const n=ext.filter(Boolean).length;
   if(ext[0]&&ext[1]&&!ext[2]&&!ext[3]) return 'victory';
-  if(n===0&&!thumbExt) return 'fist';
-  if(n===0&&thumbExt) return 'thumb';
+  if(n===0) return thumbExt ? 'thumb' : 'fist';
   if(n===4) return 'open';
   if(ext[0]&&!ext[1]&&!ext[2]&&!ext[3]) return 'point';
   return '';
@@ -36,7 +40,7 @@ self.onmessage = async (e) => {
       try {
         hand = await MP.HandLandmarker.createFromOptions(fs, {
           baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate: 'CPU' },
-          runningMode: 'VIDEO', numHands: 1
+          runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3
         });
       } catch (err) { hand = null; }
     } catch (err) {
@@ -87,7 +91,7 @@ self.onmessage = async (e) => {
         }
       } catch (err) {}
     }
-    if (hand && ts - lastHand > 450) {
+    if (hand && ts - lastHand > 240) {
       lastHand = ts;
       try {
         const hr = hand.detectForVideo(bmp, ts);

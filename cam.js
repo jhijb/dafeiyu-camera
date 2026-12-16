@@ -63,11 +63,21 @@ function applyPoseRes(L) {
   if (lup !== leftUp) { leftUp=lup; if (window.__l2dMotion) window.__l2dMotion(lup?0:1); }
   if (rup !== rightUp) { rightUp=rup; if (window.__l2dMotion) window.__l2dMotion(rup?2:3); }
 }
+function showGestureHint(g){
+  try {
+    var h=document.getElementById('gestHint');
+    if(!h){ h=document.createElement('div'); h.id='gestHint'; h.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:214px;z-index:8;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:800;color:#4b4a86;background:rgba(255,255,255,.75);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(140,140,220,.25);pointer-events:none;display:none'; document.body.appendChild(h); }
+    var m={victory:'✌️ 剪刀手',fist:'✊ 握拳',thumb:'👍 点赞',open:'✋ 张开手掌',point:'👆 食指'};
+    h.textContent='识别到：'+(m[g]||g); h.style.display='block';
+    clearTimeout(window.__gestHintT); window.__gestHintT=setTimeout(function(){ h.style.display='none'; },1200);
+  } catch(e) {}
+}
 function applyGesture(g){
   if (!g) { lastGesture=''; gestureStable=0; return; }
+  showGestureHint(g);
   if (window.__rpsActive && (g==='fist'||g==='victory'||g==='open') && window.__rpsInput) { try { window.__rpsInput(g); } catch(e) {} }
   if (g===lastGesture) gestureStable++; else { lastGesture=g; gestureStable=1; }
-  if (gestureStable !== 3) return;
+  if (gestureStable < 2) return;
   gestureStable = 0;
   if (window.__rpsActive) return;
   try {
@@ -134,7 +144,7 @@ async function startCam() {
   try {
     camBtn.textContent = '⏳';
     await Promise.race([ensureWorker(), new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('模型加载超时')); }, 60000); })]);
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30 } }, audio: false });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 30 } }, audio: false });
     camVid.srcObject = camStream;
     await camVid.play();
     camVid.style.display = 'block';
