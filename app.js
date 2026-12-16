@@ -191,6 +191,80 @@ window.addEventListener('load', function(){
         _heartAt((ev && ev.clientX) || innerWidth/2, (ev && ev.clientY) || innerHeight/2);
         try { window.__l2dExpr('blush'); sayTap('blush'); } catch(e) {}
       }
+      /* ===== 大肥鱼 AI 聊天 ===== */
+      var _talkUntil = 0;
+      var _chatHist = [];
+      try { _chatHist = JSON.parse(localStorage.getItem('dafeiyu_chat') || '[]') || []; } catch(e) { _chatHist = []; }
+      var _chatPanel = document.createElement('div'); _chatPanel.id = 'chatPanel';
+      _chatPanel.innerHTML = '<div class="chat-card"><div class="chat-head"><b>和大肥鱼聊聊</b><button id="chatClose" aria-label="关闭">✕</button></div><div class="chat-msgs" id="chatMsgs"></div><div class="chat-input"><input id="chatInput" maxlength="200" placeholder="想说点什么…" autocomplete="off"><button id="chatSend">发送</button></div></div>';
+      document.body.appendChild(_chatPanel);
+      var _chatMsgsEl = document.getElementById('chatMsgs');
+      var _chatInput = document.getElementById('chatInput');
+      var _chatSend = document.getElementById('chatSend');
+      function _addChat(role, text) {
+        try {
+          var d = document.createElement('div'); d.className = 'chat-msg ' + (role === 'user' ? 'me' : 'her');
+          d.textContent = text; _chatMsgsEl.appendChild(d); _chatMsgsEl.scrollTop = _chatMsgsEl.scrollHeight;
+          return d;
+        } catch(e) { return null; }
+      }
+      function _renderChat() {
+        if (!_chatHist.length) _chatHist.push({ role: 'assistant', content: '船长～你回来啦，大肥鱼一直都在这里等你哦♡' });
+        try { _chatMsgsEl.innerHTML = ''; } catch(e) {}
+        for (var i = 0; i < _chatHist.length; i++) _addChat(_chatHist[i].role === 'user' ? 'user' : 'assistant', _chatHist[i].content);
+      }
+      function _saveChat() {
+        try { localStorage.setItem('dafeiyu_chat', JSON.stringify(_chatHist.slice(-10))); } catch(e) {}
+      }
+      function _chatReact(reply) {
+        _talkUntil = performance.now() + Math.min(7000, Math.max(1800, String(reply).length * 140));
+        var ex = '';
+        if (/生气|讨厌|哼|不理/.test(reply)) ex = 'angry';
+        else if (/难过|伤心|哭|呜呜/.test(reply)) ex = 'tear';
+        else if (/喜欢|爱你|抱抱|贴贴|可爱|开心|哈哈|嘿嘿|高兴/.test(reply)) ex = 'heart';
+        else if (/困|睡|晚安|累/.test(reply)) ex = 'dizzy';
+        else if (/惊|居然|竟然|哇/.test(reply)) ex = 'tooth';
+        if (ex && window.__l2dExpr) { try { window.__l2dExpr(ex); } catch(e) {} }
+      }
+      function _chatSendNow() {
+        var text = (_chatInput && _chatInput.value || '').trim();
+        if (!text) return;
+        _chatInput.value = '';
+        _addChat('user', text);
+        _chatHist.push({ role: 'user', content: text });
+        var typing = document.createElement('div'); typing.className = 'chat-typing'; typing.textContent = '大肥鱼正在想…';
+        try { _chatMsgsEl.appendChild(typing); _chatMsgsEl.scrollTop = _chatMsgsEl.scrollHeight; } catch(e) {}
+        if (_chatSend) _chatSend.disabled = true;
+        var sys = '你是“大肥鱼”，住在向阳岛的一只蓝发鲸鱼女仆，性格可爱、黏人、俏皮，喜欢叫对方“船长”。请用简短自然的中文口语回复，1到2句话，不要用markdown，不要长篇大论。';
+        var msgs = [{ role: 'system', content: sys }].concat(_chatHist.slice(-8));
+        fetch('https://text.pollinations.ai/openai', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages: msgs, temperature: 0.9 })
+        }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function(d){
+            var reply = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
+            reply = String(reply).trim();
+            if (!reply) throw new Error('空回复');
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            _addChat('assistant', reply);
+            _chatHist.push({ role: 'assistant', content: reply });
+            _saveChat(); _chatReact(reply);
+          }).catch(function(err){
+            if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+            _addChat('assistant', '呜…网络把话吞掉了，再试一次吧（' + ((err && err.message) || '请求失败') + '）');
+          }).then(function(){ if (_chatSend) _chatSend.disabled = false; });
+      }
+      var _chatBtn = document.getElementById('chatBtn');
+      if (_chatBtn) _chatBtn.addEventListener('click', function(){
+        _renderChat();
+        _chatPanel.style.display = 'flex';
+        setTimeout(function(){ if (_chatInput) _chatInput.focus(); }, 80);
+      });
+      var _chatClose = document.getElementById('chatClose');
+      if (_chatClose) _chatClose.addEventListener('click', function(){ _chatPanel.style.display = 'none'; });
+      if (_chatSend) _chatSend.addEventListener('click', _chatSendNow);
+      if (_chatInput) _chatInput.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); _chatSendNow(); } });
+
       var actionOn = 0;
       app.ticker.add(function(){
         for (var k = 0; k < activeKeys.length; k++) setParam(activeKeys[k], 1.0);
@@ -200,6 +274,7 @@ window.addEventListener('load', function(){
           setParam('Param33', 0.25 + Math.sin(tt * 5) * 0.2);
         }
         if (window.__camApply) { try { window.__camApply(); } catch(e) {} }
+        if (_talkUntil > performance.now()) setParam('ParamMouthOpenY', 0.22 + Math.abs(Math.sin(performance.now() / 95)) * 0.5);
       });
       cvs.addEventListener('pointerdown', function(ev){
         try {
