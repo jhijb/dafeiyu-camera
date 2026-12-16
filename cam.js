@@ -1,4 +1,4 @@
-const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
+const CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@e5932b0/';
 const camBtn = document.getElementById('camBtn');
 const camVid = document.getElementById('cam-video');
 let worker = null, workerReady = null, camStream = null, camRunning = false, rafId = 0, starting = false;
