@@ -133,7 +133,7 @@ window.addEventListener('load', function(){
           if (idx !== undefined) _pVals[idx] = v;
         } catch(e) {}
       }
-      var _ld = document.getElementById('ldg'); if (_ld) _ld.style.display = 'none';
+      var _ld = document.getElementById('ldg'); if (_ld) { _ld.style.transition='opacity .45s ease'; _ld.style.opacity='0'; setTimeout(function(){ _ld.style.display='none'; }, 480); }
       window.__l2dSet = setParam;
       window.__l2dMotion = function(idx) { try { model.motion('Tap', idx, 2); } catch(e) {} };
       window.__l2dExpr = function(name) {
