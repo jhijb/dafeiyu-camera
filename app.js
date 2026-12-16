@@ -146,8 +146,8 @@ window.addEventListener('load', function(){
               var rc = cvs.getBoundingClientRect();
               var nh = (67/7697) * mh * model.scale.y * 1.6;
               var nw = nh * 27/67;
-              var nx = rc.left + pt.x + ax*model.scale.x*mw*0.0008;
-              var ny = rc.top + pt.y + ay*model.scale.y*mh*0.0005;
+              var nx = rc.left + pt.x;
+              var ny = rc.top + pt.y;
               _nctx.drawImage(_noseImg, nx - nw/2, ny - nh/2, nw, nh);
             }
           } catch(e) {}
