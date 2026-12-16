@@ -284,7 +284,7 @@ window.addEventListener('load', function(){
           logs.slice(-40).forEach(function(l){
             var dt = new Date((l.t || 0) * 1000);
             var tm = (dt.getMonth()+1) + '/' + dt.getDate() + ' ' + String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
-            _addChat('assistant', '[' + tm + '] 访客#' + (l.cid || '未知') + ' 说：' + (l.text || '') + '\n我回：' + (l.reply || ''));
+            _addChat('assistant', '[' + tm + '] 访客#' + (l.cid || (l.ip ? String(l.ip).split('.').slice(-2).join('.') : '未知')) + ' 说：' + (l.text || '') + '\n我回：' + (l.reply || ''));
           });
         }).catch(function(){});
       });
