@@ -379,18 +379,37 @@ window.addEventListener('load', function(){
         var res = await faceapi.detectSingleFace(vid, opts).withFaceLandmarks().withFaceDescriptor();
         return res ? Array.from(res.descriptor) : null;
       }
-      var _faceEnrollBtn = document.getElementById('faceEnrollBtn');
-      if (_faceEnrollBtn) _faceEnrollBtn.addEventListener('click', async function(){
+      var _faceTag = document.createElement('button'); _faceTag.id = 'faceTag';
+      _faceTag.style.cssText = 'position:fixed;left:18px;bottom:162px;z-index:8;width:auto;padding:5px 12px;border-radius:2px;font-size:10.5px;letter-spacing:.5px;color:#3e4b68;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);border-left:2px solid #8fc3f2;box-shadow:0 6px 16px rgba(175,190,220,.14);cursor:pointer;display:none';
+      document.body.appendChild(_faceTag);
+      var _faceTagText = '';
+      function _setFaceTag(t){ try { _faceTagText = t; _faceTag.textContent = t; } catch(e) {} }
+      function _refreshFaceTag(){
+        try {
+          if (!localStorage.getItem('dafeiyu_owner_token')) { _faceTag.style.display = 'none'; return; }
+          _faceTag.style.display = 'block';
+          if (_faceTagText) return;
+          _setFaceTag(_faceDesc ? '认脸：已记住船长的脸 ✓' : '认脸：点我记住');
+        } catch(e) {}
+      }
+      _refreshFaceTag();
+      async function _enrollFace(){
         if (!window.__camRunning) { _faceTip('先开摄像头再认脸'); return; }
         _faceTip('正在看你的脸…');
         try {
           var d = await _faceDescriptor();
           if (!d) { _faceTip('没看到正脸，靠近一点'); return; }
           _faceDesc = d; localStorage.setItem('dafeiyu_face', JSON.stringify(d));
-          _faceRecognized = true; _faceTip('已记住船长的脸 ✓');
+          _faceRecognized = true; _faceTagText = ''; _setFaceTag('认脸：已记住船长的脸 ✓'); _faceTip('已记住船长的脸 ✓');
           try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {}
         } catch(e) { _faceTip('认脸模型加载失败，检查网络'); }
+      }
+      _faceTag.addEventListener('click', function(){
+        if (!localStorage.getItem('dafeiyu_owner_token')) return;
+        _enrollFace();
       });
+      var _faceEnrollBtn = document.getElementById('faceEnrollBtn');
+      if (_faceEnrollBtn) _faceEnrollBtn.addEventListener('click', function(){ _enrollFace(); });
       setInterval(async function(){
         try {
           if (!localStorage.getItem('dafeiyu_owner_token') || !window.__camRunning || !_faceDesc || _faceBusy || !window.faceapi) return;
@@ -400,9 +419,9 @@ window.addEventListener('load', function(){
             var s = 0; for (var i = 0; i < d.length; i++) { var dx = d[i] - _faceDesc[i]; s += dx * dx; }
             var dist = Math.sqrt(s);
             if (dist < 0.55) {
-              if (!_faceRecognized) { _faceRecognized = true; _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
+              if (!_faceRecognized) { _faceRecognized = true; _setFaceTag('认脸：认出船长了 ✓'); _faceTip('认出船长了 ✓'); try { if (window.__l2dExpr) window.__l2dExpr('heart'); } catch(e) {} }
             } else {
-              if (_faceRecognized) { _faceRecognized = false; _faceTip('这张脸不是船长…'); }
+              if (_faceRecognized) { _faceRecognized = false; _setFaceTag('认脸：这张脸不是船长…'); _faceTip('这张脸不是船长…'); }
             }
           }
         } catch(e) {} finally { _faceBusy = false; }
