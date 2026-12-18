@@ -1,13 +1,13 @@
 {
   "Version": 3,
   "FileReferences": {
-    "Moc": "../../live2d4/dafeiyu.moc3",
+    "Moc": "deepseek.moc3",
     "Textures": [
-      "../../live2d4/tex/tex_00.png",
-      "../../live2d4/tex/tex_01.png",
-      "../../live2d4/tex/tex_02.png",
-      "../../live2d4/tex/tex_03.png",
-      "../../live2d4/tex/tex_04.png"
+      "textures/texture_00.png",
+      "textures/texture_01.png",
+      "textures/texture_02.png",
+      "textures/texture_03.png",
+      "textures/texture_04.png"
     ],
     "Physics": "deepseek.physics3.json",
     "DisplayInfo": "deepseek.cdi3.json",

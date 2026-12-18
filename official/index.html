@@ -37,17 +37,13 @@
 </style>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff,#eef6ff 55%,#ffeef6);color:#4f5f7f;font:16px system-ui;letter-spacing:1px">正在把大肥鱼请上船…</div>
+<script>(function(){var b=document.getElementById('boot');var o=console.log;console.log=function(){try{var m=[].slice.call(arguments).join(' ');if(/READY canvas=/.test(m))setTimeout(function(){if(b)b.style.display='none';},600);}catch(e){};o.apply(console,arguments);};setTimeout(function(){if(b)b.textContent='模型加载超时或失败，请刷新重试';},180000);})();</script>
+
 <div id="halo"></div>
 <canvas id="canvas"></canvas>
 <div id="err"></div>
-<script>
-(function(){function sh(m){var e=document.getElementById('err');if(e&&!/ResourceDetector/.test(m)){e.style.display='block';e.textContent=(e.textContent?e.textContent+"\n":"")+String(m).slice(0,300);}}
-window.addEventListener('error',function(ev){sh('ERR '+(ev.message||ev.error));});
-window.addEventListener('unhandledrejection',function(ev){sh('REJ '+(ev.reason&&(ev.reason.stack||ev.reason.message)||ev.reason));});
-var ol=console.log;console.log=function(){try{var m=[].slice.call(arguments).join(' ');if(/READY|ERROR|超时|Cubism/.test(m))sh(m);}catch(e){};ol.apply(console,arguments);};
-})();
-</script>
-<script src="lib/live2dcubismcore.min.js?v=14"></script>
-<script src="lib/live2d_official.js?v=14"></script>
+<script src="lib/live2dcubismcore.min.js?v=11"></script>
+<script src="lib/live2d_official.js?v=11"></script>
 </body>
 </html>

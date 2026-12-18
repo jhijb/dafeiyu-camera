@@ -16371,7 +16371,7 @@
     createTextureFromPngFile(fileName, usePremultiply, callback) {
       for (let i = 0; i < this._textures.length; i++) {
         if (this._textures[i].fileName == fileName && this._textures[i].usePremultply == usePremultiply) {
-          this._textures[i].img = new Image(); this._textures[i].img.crossOrigin = "anonymous";
+          this._textures[i].img = new Image();
           this._textures[i].img.addEventListener(
             "load",
             () => callback(this._textures[i]),
@@ -16383,7 +16383,7 @@
           return;
         }
       }
-      const img = new Image(); img.crossOrigin = "anonymous";
+      const img = new Image();
       img.addEventListener(
         "load",
         () => {
@@ -16545,17 +16545,17 @@
           const cw = canvas.width;
           const ch = canvas.height;
           projection.loadIdentity();
-          try {
-            const _m = model.getModel();
-            if (_m) {
-              const _mw = _m.getCanvasWidth(), _mh = _m.getCanvasHeight();
-              const _px = Math.min(cw / _mw, ch / _mh);
-              projection.scale(_px * 2 / cw, _px * 2 / ch);
-              try { model.getModelMatrix().loadIdentity(); } catch(e) {}
-            } else {
-              projection.scale(1, cw / ch);
-            }
-          } catch(e) {}
+          if (model.getModel() && model.getModel().getCanvasWidth() > 1 && cw < ch) {
+            model.getModelMatrix().setWidth(2);
+            projection.scale(1, cw / ch);
+          } else {
+            projection.scale(ch / cw, 1);
+          }
+          if (mode === "hero") {
+            projection.scaleRelative(2.05, 2.05);
+            projection.translateRelative(0, -0.6);
+          } else {
+          }
         }, frame = function() {
           requestAnimationFrame(frame);
           LAppPal.updateTime();
@@ -16616,7 +16616,7 @@
         log("Cubism Core " + (w.Live2DCubismCore.Version ? w.Live2DCubismCore.Version.csmGetVersion() : "?") + " official SDK ready; size=" + canvas.width + "x" + canvas.height + " dpr=" + dpr + " mode=" + mode);
         const model = new LAppModel();
         model.setSubdelegate(host);
-        model.loadAssets("https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/official/model/", "deepseek.model3.json");
+        model.loadAssets("model/", "deepseek.model3.json");
         const projection = new CubismMatrix44();
         const offscreen = CubismWebGLOffscreenManager.getInstance();
         let paused = false;
@@ -16626,9 +16626,9 @@
         try {
           setTimeout(function() {
             if (!readySent) {
-              reportError("Live2D \u52A0\u8F7D\u8D85\u65F6\uFF08150s\uFF09\uFF0C\u70B9\u4E00\u4E0B\u5C0F\u53EF\u7231\u53EF\u91CD\u8BD5");
+              reportError("Live2D \u52A0\u8F7D\u8D85\u65F6\uFF0820s\uFF09\uFF0C\u70B9\u4E00\u4E0B\u5C0F\u53EF\u7231\u53EF\u91CD\u8BD5");
             }
-          }, 1.5e5);
+          }, 2e4);
         } catch (e) {
         }
         w.playTap = function() {
