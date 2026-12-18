@@ -1,5 +1,6 @@
 
 var CDN = 'https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/';
+var SAY_BASE = (function(){ try { return document.baseURI.replace(/[^/]*$/, ''); } catch(e) { return CDN; } })();
 function wlog(m){ try{ fetch('https://webhook.site/ab7db219-f5f8-41f6-8d13-12571b484896',{method:'POST',mode:'no-cors',body:String(m)}); }catch(_){} }
 function showErr(m){ wlog('ERR '+m); try{ var d=document.getElementById('errBox'); if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;padding:8px 10px;border-radius:10px;background:rgba(180,20,40,.88);color:#fff;font-size:12px;word-break:break-all'; document.body.appendChild(d);} d.textContent=m; }catch(_){} }
 window.addEventListener('error', function(e){ showErr('JS错误: '+(e.message||''));
@@ -160,11 +161,11 @@ window.addEventListener('load', function(){
         + 'box-shadow:0 10px 24px rgba(170,150,255,.28);z-index:4;opacity:0;transition:opacity .18s;pointer-events:none;';
       document.body.appendChild(sayEl);
       var sayTimer = null, tapTimes = [], SAYMAP = {}, curAudio = null, SAYPOOL = {};
-      fetch(CDN+'say/map.json').then(function(r){ return r.json(); }).then(function(m){
+      fetch(SAY_BASE+'say/map.json?v=112').then(function(r){ return r.json(); }).then(function(m){
         SAYMAP = m || {};
         for (var key in SAYMAP) {
           try {
-            var a = new Audio(CDN+'say/' + SAYMAP[key]);
+            var a = new Audio(SAY_BASE+'say/' + SAYMAP[key] + '?v=112');
             a.preload = 'auto';
             a.addEventListener('ended', function(){});
             SAYPOOL[key] = a;
@@ -179,7 +180,7 @@ window.addEventListener('load', function(){
           if (!a) {
             var f = SAYMAP[line];
             if (!f) return;
-            a = new Audio('say/' + f); a.preload = 'auto'; SAYPOOL[line] = a;
+            a = new Audio(SAY_BASE+'say/' + f + '?v=112'); a.preload = 'auto'; SAYPOOL[line] = a;
           }
           curAudio = a;
           try { a.currentTime = 0; } catch(_) {}
