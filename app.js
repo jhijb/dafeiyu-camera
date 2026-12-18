@@ -119,7 +119,8 @@ window.addEventListener('load', function(){
           try { if (/[?&]diag=/.test(location.search)) { var _ddiv=document.createElement('div'); _ddiv.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; _ddiv.textContent='DIAG noseMesh='+!!_noseMesh+' texlen='+(model.textures?model.textures.length:'null')+' noseDi='+_noseDrawables.length+' parent='+(_noseMesh&&_noseMesh.parent?(_noseMesh.parent===app.stage?'stage':'other'):'none')+' geom='+!!_noseGeom; document.body.appendChild(_ddiv); } } catch(e) {}
           fetch('l2d-err?m='+encodeURIComponent('noseMesh ok drawables='+_noseDi.length+' verts='+_tv));
         }
-      } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('noseMesh fail:'+(e&&e.message||e))); }catch(_){} }
+      } catch(e) { try{ window.__noseErr = (e&&e.message||String(e)); fetch('l2d-err?m='+encodeURIComponent('noseMesh fail:'+window.__noseErr)); }catch(_){} }
+      try { if (/[?&]diag=/.test(location.search)) { var _dd2=document.createElement('div'); _dd2.id='noseDiag'; _dd2.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; _dd2.textContent='DIAG noseMesh='+!!_noseMesh+' texlen='+(model.textures?model.textures.length:'null')+' noseDi='+(_noseDrawables?_noseDrawables.length:0)+' raw='+!!_noseRaw+' err='+(window.__noseErr||''); document.body.appendChild(_dd2); } } catch(e) {}
       try {
         var st = model.internalModel.settings || {};
         var ex = st.expressions || st.Expressions || st;
