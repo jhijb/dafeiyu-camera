@@ -120,7 +120,7 @@ window.addEventListener('load', function(){
           fetch('l2d-err?m='+encodeURIComponent('noseMesh ok drawables='+_noseDi.length+' verts='+_tv));
         }
       } catch(e) { try{ window.__noseErr = (e&&e.message||String(e)); fetch('l2d-err?m='+encodeURIComponent('noseMesh fail:'+window.__noseErr)); }catch(_){} }
-      try { if (/[?&]diag=/.test(location.search)) { var _dd2=document.createElement('div'); _dd2.id='noseDiag'; _dd2.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; _dd2.textContent='DIAG noseMesh='+!!_noseMesh+' texlen='+(model.textures?model.textures.length:'null')+' noseDi='+(_noseDrawables?_noseDrawables.length:0)+' raw='+!!_noseRaw+' err='+(window.__noseErr||''); document.body.appendChild(_dd2); } } catch(e) {}
+      try { if (/[?&]diag=/.test(location.search)) { var _dd2=document.createElement('div'); _dd2.id='noseDiag'; _dd2.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; _dd2.textContent='DIAG noseMesh='+!!_noseMesh+' texlen='+(model.textures?model.textures.length:'null')+' noseDi='+(_noseDrawables?_noseDrawables.length:0)+' raw='+!!_noseRaw+' err='+(window.__noseErr||'')+' | ndi='+(_noseDi?_noseDi.length:-1)+' pids='+(_pids?_pids.length:-1)+' pi='+_pi+' dcount='+(_dd?_dd.count:-1)+' pp='+(_dd&&_dd.parentPartIndices?_dd.parentPartIndices.length:-1)+' p46'+(_pids?_pids.indexOf('Part46'):-9); document.body.appendChild(_dd2); } } catch(e) {}
       try {
         var st = model.internalModel.settings || {};
         var ex = st.expressions || st.Expressions || st;
