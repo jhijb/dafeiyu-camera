@@ -16545,17 +16545,17 @@
           const cw = canvas.width;
           const ch = canvas.height;
           projection.loadIdentity();
-          if (model.getModel() && model.getModel().getCanvasWidth() > 1 && cw < ch) {
-            model.getModelMatrix().setWidth(2);
-            projection.scale(1, cw / ch);
-          } else {
-            projection.scale(ch / cw, 1);
-          }
-          if (mode === "hero") {
-            projection.scaleRelative(2.05, 2.05);
-            projection.translateRelative(0, -0.6);
-          } else {
-          }
+          try {
+            const _m = model.getModel();
+            if (_m) {
+              const _mw = _m.getCanvasWidth(), _mh = _m.getCanvasHeight();
+              const _px = Math.min(cw / _mw, ch / _mh);
+              projection.scale(_px * 2 / cw, _px * 2 / ch);
+              try { model.getModelMatrix().loadIdentity(); } catch(e) {}
+            } else {
+              projection.scale(1, cw / ch);
+            }
+          } catch(e) {}
         }, frame = function() {
           requestAnimationFrame(frame);
           LAppPal.updateTime();
