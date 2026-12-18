@@ -46,7 +46,20 @@
     gl.deleteBuffer(fb);gl.deleteBuffer(ub);gl.deleteBuffer(ib);
     drawn++;
   }
-  s.textContent='OK drawn='+drawn+' model='+w.toFixed(2)+'x'+h.toFixed(2)+' canvas='+cv.width+'x'+cv.height;
+  // nose-only pass stats
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE,gl.ZERO);
+  let noseDraw=0;
+  for(const i of [513,514,515,516,517]){
+    const vp=d.vertexPositions[i], uv=d.vertexUvs[i], ix=d.indices[i]; if(!vp||!uv||!ix) continue;
+    const fb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fb);gl.bufferData(gl.ARRAY_BUFFER,vp,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(locPos);gl.vertexAttribPointer(locPos,2,gl.FLOAT,false,0,0);
+    const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(locUv);gl.vertexAttribPointer(locUv,2,gl.FLOAT,false,0,0);
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.DYNAMIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D,texs[d.textureIndices[i]]||texs[0]); gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0); noseDraw++;
+  }
+  const px=new Uint8Array(cv.width*cv.height*4); gl.readPixels(0,0,cv.width,cv.height,gl.RGBA,gl.UNSIGNED_BYTE,px);
+  let cnt=0,sr=0,sg=0,sb=0,sa=0,minA=999,maxA=0;
+  for(let k=0;k<px.length;k+=4){ const a=px[k+3]; if(a>4){cnt++;sr+=px[k];sg+=px[k+1];sb+=px[k+2];sa+=a;if(a<minA)minA=a;if(a>maxA)maxA=a;} }
+  s.textContent='OK drawn='+drawn+' model='+w.toFixed(2)+'x'+h.toFixed(2)+' noseDraw='+noseDraw+' nosePx='+cnt+' avg='+(cnt?(sr/cnt).toFixed(0)+','+(sg/cnt).toFixed(0)+','+(sb/cnt).toFixed(0):'-')+' a='+(cnt?(sa/cnt).toFixed(0):'-')+' amin='+minA+' amax='+maxA;
  }catch(e){ s.textContent='ERR '+e.message; console.error(e); }
 })();
 </script>
