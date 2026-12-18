@@ -64,6 +64,13 @@ window.addEventListener('load', function(){
       try {
         var cm = model.internalModel.coreModel;
         try { cm.setPartOpacityById('Part46', 0); try { cm.setPartOpacityById('Part10', 0); } catch(e){} } catch(e){}
+        try {
+          var _im0 = model.internalModel, _origUpdate = _im0.update.bind(_im0);
+          _im0.update = function(dt, elapsed) {
+            _origUpdate(dt, elapsed);
+            try { cm.setPartOpacityById('Part46', 0); cm.setPartOpacityById('Part10', 0); } catch(e) {}
+          };
+        } catch(e) {}
         fetch('l2d-err?m='+encodeURIComponent('hidePart46 ok'));
       } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('hidePart46 fail:'+(e&&e.message||e))); }catch(_){} }
       // 官方 Cubism Core 鼻子网格：从 Core 读取 Part46 的顶点/UV/索引，用独立 PIXI 网格绘制（避开原渲染器黑块）
