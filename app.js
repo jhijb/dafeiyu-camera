@@ -132,6 +132,7 @@ window.addEventListener('load', function(){
             } catch(e) {}
           }
           app.ticker.add(_updateNose);
+          app.ticker.add(function(){ try { _noseMesh.position.copyFrom(model.position); _noseMesh.scale.copyFrom(model.scale); _noseMesh.pivot.copyFrom(model.pivot); _noseMesh.rotation = model.rotation; _noseMesh.skew.copyFrom(model.skew); } catch(e) {} });
           try { if (/[?&]diag=/.test(location.search)) { var _ddiv=document.createElement('div'); _ddiv.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; _ddiv.textContent='DIAG noseMesh='+!!_noseMesh+' texlen='+(model.textures?model.textures.length:'null')+' noseDi='+_noseDrawables.length+' parent='+(_noseMesh&&_noseMesh.parent?(_noseMesh.parent===app.stage?'stage':'other'):'none')+' geom='+!!_noseGeom; document.body.appendChild(_ddiv); } } catch(e) {}
           fetch('l2d-err?m='+encodeURIComponent('noseMesh ok drawables='+_noseDi.length+' verts='+_tv));
         }
