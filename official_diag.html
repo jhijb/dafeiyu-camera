@@ -9,6 +9,8 @@
   const buf=await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/dafeiyu.moc3')).arrayBuffer();
   const mocObj=Live2DCubismCore.Moc.fromArrayBuffer(buf);
   const m=Live2DCubismCore.Model.fromMoc(mocObj);
+  o.textContent='buf='+buf.byteLength+' moc='+!!mocObj+' model='+!!m;
+  if(!m) return;
   L.push('canvas='+JSON.stringify(m.canvasinfo));
   L.push('parts='+m.parts.count+' drawables='+m.drawables.count+' params='+m.parameters.count);
   L.push('parts keys='+Object.keys(m.parts).join(','));
