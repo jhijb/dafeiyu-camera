@@ -101,7 +101,7 @@ window.addEventListener('load', function(){
           var _tex = model.internalModel.textures[_dd.textureIndices[_noseDi[0]]] || model.internalModel.textures[0];
           _noseMesh = new PIXI.Mesh(_noseGeom, new PIXI.MeshMaterial(_tex));
           _noseMesh.blendMode = PIXI.BLEND_MODES.NORMAL;
-          try { model.addChild(_noseMesh); } catch(e) { app.stage.addChild(_noseMesh); }
+          app.stage.addChild(_noseMesh);
           function _updateNose() {
             try {
               if (!_noseRaw || !_noseGeom) return;
@@ -112,6 +112,7 @@ window.addEventListener('load', function(){
                 off += vc;
               }
               _noseGeom.getBuffer('aVertexPosition').update(_nosePos);
+              try { _noseMesh.position.copyFrom(model.position); _noseMesh.scale.copyFrom(model.scale); _noseMesh.pivot.copyFrom(model.pivot); _noseMesh.rotation = model.rotation; _noseMesh.skew.copyFrom(model.skew); } catch(e) {}
             } catch(e) {}
           }
           app.ticker.add(_updateNose);
