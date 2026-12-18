@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:linear-gradient(160deg,#fff,#eef6ff 55%,#ffeef6);overflow:hidden}#c{width:100vw;height:100vh;display:block}#s{position:fixed;left:8px;top:8px;color:#456;font:12px monospace;white-space:pre-wrap}</style>
+<canvas id="c"></canvas><pre id="s">loading</pre>
+<script src="https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/live2dcubismcore.min.js"></script>
+<script>
+(async()=>{
+ const s=document.getElementById('s');
+ try{
+  const BASE='https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/';
+  const info=await (await fetch(BASE+'dafeiyu.model3.json')).json();
+  const moc=Live2DCubismCore.Moc.fromArrayBuffer(await (await fetch(BASE+info.FileReferences.Moc)).arrayBuffer());
+  const model=Live2DCubismCore.Model.fromMoc(moc);
+  if(!model) throw new Error('moc parse failed');
+  model.update();
+  const info2=model.canvasinfo, ppu=info2.PixelsPerUnit;
+  const w=info2.CanvasWidth/ppu, h=info2.CanvasHeight/ppu; // model coordinate size (x -w/2..w/2, y -h/2..h/2 approx)
+  const cv=document.getElementById('c'); cv.width=cv.clientWidth*2; cv.height=cv.clientHeight*2;
+  const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});
+  if(!gl) throw new Error('no webgl');
+  const vs=`attribute vec2 a_pos;attribute vec2 a_uv;uniform vec2 u_scale;varying vec2 v_uv;void main(){gl_Position=vec4(a_pos.x*u_scale.x,a_pos.y*u_scale.y,0.0,1.0);v_uv=vec2(a_uv.x,1.0-a_uv.y);}`;
+  const fs=`precision mediump float;uniform sampler2D u_tex;varying vec2 v_uv;void main(){gl_FragColor=texture2D(u_tex,v_uv);}`;
+  function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
+  const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+  const locPos=gl.getAttribLocation(prog,'a_pos'), locUv=gl.getAttribLocation(prog,'a_uv'), locScale=gl.getUniformLocation(prog,'u_scale');
+  // fit: model coordinate width w, height h; gl clip full canvas aspect
+  const aspect=cv.width/cv.height; let sx=2/w, sy=2/h; if(aspect < w/h) sy=sx*w/h/aspect; else sx=sy*h/w*aspect;
+  gl.uniform2f(locScale,sx,sy);
+  // textures
+  const texs=[]; for(const u of info.FileReferences.Textures){const img=new Image();img.crossOrigin='anonymous';img.src=BASE+u;await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('tex '+u));}); const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);texs.push(t);}
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  const d=model.drawables, n=d.count;
+  const order=Array.from({length:n},(_,i)=>i).sort((a,b)=>d.renderOrders[a]-d.renderOrders[b]);
+  let drawn=0;
+  for(const i of order){
+    if(d.opacities[i]<=0.001) continue;
+    const vp=d.vertexPositions[i], uv=d.vertexUvs[i], ix=d.indices[i]; if(!vp||!uv||!ix) continue;
+    const fb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fb);gl.bufferData(gl.ARRAY_BUFFER,vp,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(locPos);gl.vertexAttribPointer(locPos,2,gl.FLOAT,false,0,0);
+    const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(locUv);gl.vertexAttribPointer(locUv,2,gl.FLOAT,false,0,0);
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.DYNAMIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D,texs[d.textureIndices[i]]||texs[0]);
+    const f=d.constantFlags[i];
+    if(Live2DCubismCore.Utils.hasBlendAdditiveBit(f)) gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+    else if(Live2DCubismCore.Utils.hasBlendMultiplicativeBit(f)) gl.blendFunc(gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);
+    gl.deleteBuffer(fb);gl.deleteBuffer(ub);gl.deleteBuffer(ib);
+    drawn++;
+  }
+  s.textContent='OK drawn='+drawn+' model='+w.toFixed(2)+'x'+h.toFixed(2)+' canvas='+cv.width+'x'+cv.height;
+ }catch(e){ s.textContent='ERR '+e.message; console.error(e); }
+})();
+</script>
