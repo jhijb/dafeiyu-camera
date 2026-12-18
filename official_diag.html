@@ -1,10 +1,11 @@
 <!doctype html><meta charset="utf-8"><body style="background:#fff;color:#000;font-size:16px;white-space:pre-wrap;padding:8px"><pre id="o">loading</pre>
-<script src="live2d4/live2dcubismcore.min.js"></script>
+<script>window.onerror=function(m,u,l){var o=document.getElementById("o"); if(o)o.textContent="ERR "+m+" @"+l+" "+(u||"");};window.addEventListener("unhandledrejection",function(e){var o=document.getElementById("o"); if(o)o.textContent="REJ "+(e.reason&&e.reason.message||e.reason);});</script>
+<script src="https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/live2dcubismcore.min.js"></script>
 <script>
 (async()=>{
- const o=document.getElementById('o'); let L=[];
+ const o=document.getElementById('o'); let L=[]; o.textContent='js-start';
  try{
-  const buf=await (await fetch('live2d4/dafeiyu.moc3')).arrayBuffer();
+  const buf=await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/dafeiyu.moc3')).arrayBuffer();
   const m=Live2DCubismCore.Model.fromMoc(new Uint8Array(buf));
   L.push('canvas='+JSON.stringify(m.canvasinfo));
   L.push('parts='+m.parts.count+' drawables='+m.drawables.count+' params='+m.parameters.count);
