@@ -75,7 +75,7 @@ window.addEventListener('load', function(){
         var _dd = _raw.drawables;
         var _noseDi = [];
         for (var _i = 0; _i < _dd.count; _i++) if (_dd.parentPartIndices[_i] === _pi) _noseDi.push(_i);
-        if (_noseDi.length && model.internalModel.textures && model.internalModel.textures.length) {
+        if (_noseDi.length && model.textures && model.textures.length) {
           var _tv = 0, _ti = 0;
           for (var _a = 0; _a < _noseDi.length; _a++) { var _di = _noseDi[_a]; _tv += _dd.vertexCounts[_di]; _ti += _dd.indexCounts[_di]; }
           _nosePos = new Float32Array(_tv * 2); _noseUV = new Float32Array(_tv * 2);
@@ -98,7 +98,7 @@ window.addEventListener('load', function(){
           _noseGeom.addAttribute('aVertexPosition', _nosePos, 2);
           _noseGeom.addAttribute('aTextureCoord', _noseUV, 2);
           _noseGeom.addIndex(_ix);
-          var _tex = model.internalModel.textures[_dd.textureIndices[_noseDi[0]]] || model.internalModel.textures[0];
+          var _tex = model.textures[_dd.textureIndices[_noseDi[0]]] || model.textures[0];
           _noseMesh = new PIXI.Mesh(_noseGeom, new PIXI.MeshMaterial(_tex));
           _noseMesh.blendMode = PIXI.BLEND_MODES.NORMAL;
           app.stage.addChild(_noseMesh);
