@@ -80,13 +80,14 @@ window.addEventListener('load', function(){
           for (var _a = 0; _a < _noseDi.length; _a++) { var _di = _noseDi[_a]; _tv += _dd.vertexCounts[_di]; _ti += _dd.indexCounts[_di]; }
           _nosePos = new Float32Array(_tv * 2); _noseUV = new Float32Array(_tv * 2);
           var _ix = new Uint16Array(_ti), _vo = 0, _io = 0;
-          var _cw = _raw.canvasinfo.CanvasWidth / _raw.canvasinfo.PixelsPerUnit;
-          var _ch = _raw.canvasinfo.CanvasHeight / _raw.canvasinfo.PixelsPerUnit;
+          var _cw = _raw.canvasinfo.CanvasWidth;
+          var _ch = _raw.canvasinfo.CanvasHeight;
+          var _ppu = _raw.canvasinfo.PixelsPerUnit;
           for (var _b = 0; _b < _noseDi.length; _b++) {
             var _d2 = _noseDi[_b], _vp = _dd.vertexPositions[_d2], _uv = _dd.vertexUvs[_d2], _idx = _dd.indices[_d2], _vc = _dd.vertexCounts[_d2];
             for (var _k = 0; _k < _vc; _k++) {
-              _nosePos[(_vo + _k) * 2] = _vp[_k * 2] + _cw / 2;
-              _nosePos[(_vo + _k) * 2 + 1] = _ch / 2 - _vp[_k * 2 + 1];
+              _nosePos[(_vo + _k) * 2] = _vp[_k * 2] * _ppu + _cw / 2;
+              _nosePos[(_vo + _k) * 2 + 1] = _ch / 2 - _vp[_k * 2 + 1] * _ppu;
               _noseUV[(_vo + _k) * 2] = _uv[_k * 2];
               _noseUV[(_vo + _k) * 2 + 1] = 1 - _uv[_k * 2 + 1];
             }
@@ -122,10 +123,10 @@ window.addEventListener('load', function(){
           function _updateNose() {
             try {
               if (!_noseRaw || !_noseGeom) return;
-              var dd = _noseRaw.drawables, off = 0, cw = _noseRaw.canvasinfo.CanvasWidth / _noseRaw.canvasinfo.PixelsPerUnit, ch = _noseRaw.canvasinfo.CanvasHeight / _noseRaw.canvasinfo.PixelsPerUnit;
+              var dd = _noseRaw.drawables, off = 0, cw = _noseRaw.canvasinfo.CanvasWidth, ch = _noseRaw.canvasinfo.CanvasHeight, ppu = _noseRaw.canvasinfo.PixelsPerUnit;
               for (var n = 0; n < _noseDrawables.length; n++) {
                 var d = _noseDrawables[n], vp = dd.vertexPositions[d], vc = dd.vertexCounts[d];
-                for (var k = 0; k < vc; k++) { _nosePos[(off + k) * 2] = vp[k * 2] + cw / 2; _nosePos[(off + k) * 2 + 1] = ch / 2 - vp[k * 2 + 1]; }
+                for (var k = 0; k < vc; k++) { _nosePos[(off + k) * 2] = vp[k * 2] * ppu + cw / 2; _nosePos[(off + k) * 2 + 1] = ch / 2 - vp[k * 2 + 1] * ppu; }
                 off += vc;
               }
               _noseGeom.getBuffer('aVertexPosition').update(_nosePos);
