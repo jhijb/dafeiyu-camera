@@ -102,6 +102,22 @@ window.addEventListener('load', function(){
           _noseMesh = new PIXI.Mesh(_noseGeom, new PIXI.MeshMaterial(_tex));
           _noseMesh.blendMode = PIXI.BLEND_MODES.NORMAL;
           app.stage.addChild(_noseMesh);
+          try {
+            if (/[?&]nosedebug=1/.test(location.search)) {
+              _noseMesh.tint = 0xff0000;
+              setTimeout(function(){
+                try {
+                  var cv2 = document.createElement('canvas'); cv2.width = cvs.width; cv2.height = cvs.height;
+                  var cx2 = cv2.getContext('2d'); cx2.drawImage(cvs, 0, 0);
+                  var im = cx2.getImageData(0, 0, cv2.width, cv2.height).data, red = 0;
+                  for (var p = 0; p < im.length; p += 4) if (im[p] > 120 && im[p] > im[p+1] + 60 && im[p] > im[p+2] + 60 && im[p+3] > 30) red++;
+                  var bb = _noseMesh.getBounds();
+                  var d3 = document.getElementById('noseDebugOut'); if (!d3) { d3 = document.createElement('div'); d3.id = 'noseDebugOut'; d3.style.cssText = 'position:fixed;left:4px;top:40px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; document.body.appendChild(d3); }
+                  d3.textContent = 'NOSE_RED_PX=' + red + ' bounds=' + JSON.stringify({x:bb.x,y:bb.y,w:bb.width,h:bb.height}) + ' visible=' + _noseMesh.visible + ' alpha=' + _noseMesh.alpha + ' z=' + _noseMesh.zIndex;
+                } catch(e) { }
+              }, 3000);
+            }
+          } catch(e) {}
           function _updateNose() {
             try {
               if (!_noseRaw || !_noseGeom) return;
@@ -459,7 +475,14 @@ window.addEventListener('load', function(){
         } catch(e) {}
         window.__excitedUntil = performance.now() + 4200;
         try { if (window.__l2dMotion) { window.__l2dMotion(0); setTimeout(function(){ try { window.__l2dMotion(1); } catch(e) {} }, 1900); } } catch(e) {}
-        try { if (typeof playSay === 'function') { setTimeout(function(){ try { playSay('主人！你终于来啦！我好想你呀！'); } catch(e) {} }, 60); } } catch(e) {}
+        try {
+          if (typeof playSay === 'function') {
+            setTimeout(function(){ try { playSay('嘿嘿～'); } catch(e) {} }, 40);
+            setTimeout(function(){ try { playSay('你回来啦～'); } catch(e) {} }, 1350);
+            setTimeout(function(){ try { playSay('在等你呢哦'); } catch(e) {} }, 3800);
+            setTimeout(function(){ try { if (sayEl) { sayEl.textContent = '主人！你终于来啦！我好想你呀！'; sayEl.style.opacity = '1'; clearTimeout(sayTimer); sayTimer = setTimeout(function(){ sayEl.style.opacity = '0'; }, 2200); } } catch(e) {} }, 3850);
+          }
+        } catch(e) {}
       }
       var _faceTag = document.createElement('button'); _faceTag.id = 'faceTag';
       _faceTag.style.cssText = 'position:fixed;left:18px;bottom:162px;z-index:8;width:auto;padding:5px 12px;border-radius:2px;font-size:10.5px;letter-spacing:.5px;color:#3e4b68;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);border-left:2px solid #8fc3f2;box-shadow:0 6px 16px rgba(175,190,220,.14);cursor:pointer;display:none';
