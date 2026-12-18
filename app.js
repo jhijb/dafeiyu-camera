@@ -63,9 +63,61 @@ window.addEventListener('load', function(){
       try {
         var cm = model.internalModel.coreModel;
         try { cm.setPartOpacityById('Part46', 0); try { cm.setPartOpacityById('Part10', 0); } catch(e){} } catch(e){}
-        
         fetch('l2d-err?m='+encodeURIComponent('hidePart46 ok'));
       } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('hidePart46 fail:'+(e&&e.message||e))); }catch(_){} }
+      // 官方 Cubism Core 鼻子网格：从 Core 读取 Part46 的顶点/UV/索引，用独立 PIXI 网格绘制（避开原渲染器黑块）
+      var _noseMesh = null, _nosePos = null, _noseUV = null, _noseGeom = null, _noseDrawables = [], _noseRaw = null;
+      try {
+        var _cmWrap = model.internalModel.coreModel;
+        var _raw = _cmWrap._model || _cmWrap;
+        var _pids = Array.from(_raw.parts.ids || []);
+        var _pi = _pids.indexOf('Part46');
+        var _dd = _raw.drawables;
+        var _noseDi = [];
+        for (var _i = 0; _i < _dd.count; _i++) if (_dd.parentPartIndices[_i] === _pi) _noseDi.push(_i);
+        if (_noseDi.length && model.internalModel.textures && model.internalModel.textures.length) {
+          var _tv = 0, _ti = 0;
+          for (var _a = 0; _a < _noseDi.length; _a++) { var _di = _noseDi[_a]; _tv += _dd.vertexCounts[_di]; _ti += _dd.indexCounts[_di]; }
+          _nosePos = new Float32Array(_tv * 2); _noseUV = new Float32Array(_tv * 2);
+          var _ix = new Uint16Array(_ti), _vo = 0, _io = 0;
+          var _cw = _raw.canvasinfo.CanvasWidth / _raw.canvasinfo.PixelsPerUnit;
+          var _ch = _raw.canvasinfo.CanvasHeight / _raw.canvasinfo.PixelsPerUnit;
+          for (var _b = 0; _b < _noseDi.length; _b++) {
+            var _d2 = _noseDi[_b], _vp = _dd.vertexPositions[_d2], _uv = _dd.vertexUvs[_d2], _idx = _dd.indices[_d2], _vc = _dd.vertexCounts[_d2];
+            for (var _k = 0; _k < _vc; _k++) {
+              _nosePos[(_vo + _k) * 2] = _vp[_k * 2] + _cw / 2;
+              _nosePos[(_vo + _k) * 2 + 1] = _ch / 2 - _vp[_k * 2 + 1];
+              _noseUV[(_vo + _k) * 2] = _uv[_k * 2];
+              _noseUV[(_vo + _k) * 2 + 1] = 1 - _uv[_k * 2 + 1];
+            }
+            for (var _q = 0; _q < _idx.length; _q++) _ix[_io + _q] = _idx[_q] + _vo;
+            _vo += _vc; _io += _idx.length;
+          }
+          _noseRaw = _raw; _noseDrawables = _noseDi;
+          _noseGeom = new PIXI.Geometry();
+          _noseGeom.addAttribute('aVertexPosition', _nosePos, 2);
+          _noseGeom.addAttribute('aTextureCoord', _noseUV, 2);
+          _noseGeom.addIndex(_ix);
+          var _tex = model.internalModel.textures[_dd.textureIndices[_noseDi[0]]] || model.internalModel.textures[0];
+          _noseMesh = new PIXI.Mesh(_noseGeom, new PIXI.MeshMaterial(_tex));
+          _noseMesh.blendMode = PIXI.BLEND_MODES.NORMAL;
+          try { model.addChild(_noseMesh); } catch(e) { app.stage.addChild(_noseMesh); }
+          function _updateNose() {
+            try {
+              if (!_noseRaw || !_noseGeom) return;
+              var dd = _noseRaw.drawables, off = 0, cw = _noseRaw.canvasinfo.CanvasWidth / _noseRaw.canvasinfo.PixelsPerUnit, ch = _noseRaw.canvasinfo.CanvasHeight / _noseRaw.canvasinfo.PixelsPerUnit;
+              for (var n = 0; n < _noseDrawables.length; n++) {
+                var d = _noseDrawables[n], vp = dd.vertexPositions[d], vc = dd.vertexCounts[d];
+                for (var k = 0; k < vc; k++) { _nosePos[(off + k) * 2] = vp[k * 2] + cw / 2; _nosePos[(off + k) * 2 + 1] = ch / 2 - vp[k * 2 + 1]; }
+                off += vc;
+              }
+              _noseGeom.getBuffer('aVertexPosition').update(_nosePos);
+            } catch(e) {}
+          }
+          app.ticker.add(_updateNose);
+          fetch('l2d-err?m='+encodeURIComponent('noseMesh ok drawables='+_noseDi.length+' verts='+_tv));
+        }
+      } catch(e) { try{ fetch('l2d-err?m='+encodeURIComponent('noseMesh fail:'+(e&&e.message||e))); }catch(_){} }
       try {
         var st = model.internalModel.settings || {};
         var ex = st.expressions || st.Expressions || st;
