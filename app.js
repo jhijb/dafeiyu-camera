@@ -293,7 +293,7 @@ window.addEventListener('load', function(){
       }
       /* ===== 大肥鱼 AI 聊天 ===== */
       var _talkUntil = 0;
-      var CHAT_BRIDGE = 'https://1a98df2b2a8480.app.lhr.life';
+      var CHAT_BRIDGE = 'https://12dabc596ab766.app.lhr.life';
       try { var _q = new URLSearchParams(location.search); var _ot = _q.get('owner'); if (_ot) { localStorage.setItem('dafeiyu_owner_token', _ot); _q.delete('owner'); var _qs = _q.toString(); history.replaceState(null, '', location.pathname + (_qs ? '?' + _qs : '') + location.hash); } } catch(e) {}
       try { if (typeof _renderAff === 'function') _renderAff(); } catch(e) {}
       var CHAT_KEY = localStorage.getItem('dafeiyu_owner_token') ? 'dafeiyu_chat_owner_v2' : 'dafeiyu_chat_guest_v2';
