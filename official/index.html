@@ -40,6 +40,13 @@
 <div id="halo"></div>
 <canvas id="canvas"></canvas>
 <div id="err"></div>
+<script>
+(function(){function sh(m){var e=document.getElementById('err');if(e&&!/ResourceDetector/.test(m)){e.style.display='block';e.textContent=(e.textContent?e.textContent+"\n":"")+String(m).slice(0,300);}}
+window.addEventListener('error',function(ev){sh('ERR '+(ev.message||ev.error));});
+window.addEventListener('unhandledrejection',function(ev){sh('REJ '+(ev.reason&&(ev.reason.stack||ev.reason.message)||ev.reason));});
+var ol=console.log;console.log=function(){try{var m=[].slice.call(arguments).join(' ');if(/READY|ERROR|超时|Cubism/.test(m))sh(m);}catch(e){};ol.apply(console,arguments);};
+})();
+</script>
 <script src="lib/live2dcubismcore.min.js?v=12"></script>
 <script src="lib/live2d_official.js?v=12"></script>
 </body>
