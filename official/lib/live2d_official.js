@@ -16371,7 +16371,7 @@
     createTextureFromPngFile(fileName, usePremultiply, callback) {
       for (let i = 0; i < this._textures.length; i++) {
         if (this._textures[i].fileName == fileName && this._textures[i].usePremultply == usePremultiply) {
-          this._textures[i].img = new Image();
+          this._textures[i].img = new Image(); this._textures[i].img.crossOrigin = "anonymous";
           this._textures[i].img.addEventListener(
             "load",
             () => callback(this._textures[i]),
@@ -16383,7 +16383,7 @@
           return;
         }
       }
-      const img = new Image();
+      const img = new Image(); img.crossOrigin = "anonymous";
       img.addEventListener(
         "load",
         () => {
