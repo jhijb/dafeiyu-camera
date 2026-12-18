@@ -102,6 +102,7 @@ window.addEventListener('load', function(){
           _noseMesh = new PIXI.Mesh(_noseGeom, new PIXI.MeshMaterial(_tex));
           _noseMesh.blendMode = PIXI.BLEND_MODES.NORMAL;
           app.stage.addChild(_noseMesh);
+          try { _noseMesh.position.copyFrom(model.position); _noseMesh.scale.copyFrom(model.scale); _noseMesh.pivot.copyFrom(model.pivot); _noseMesh.rotation = model.rotation; _noseMesh.skew.copyFrom(model.skew); } catch(e) {}
           try {
             if (/[?&]nosedebug=1/.test(location.search)) {
               _noseMesh.tint = 0xff0000;
