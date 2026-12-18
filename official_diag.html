@@ -32,7 +32,8 @@
   const pp=m.drawables.parentPartIndices; L.push('parentPart sample='+Array.from(pp).slice(0,10).join(','));
   let p46=[],p10=[]; for(let i=0;i<m.drawables.count;i++){ const pi=pp[i]; const nm=pids[pi]; if(nm==='Part46')p46.push(i); if(nm==='Part10')p10.push(i); }
   L.push('Part46 drawables='+p46.slice(0,10).join(',')+' Part10='+p10.slice(0,10).join(','));
-  for(const i of [...p46.slice(0,5),...p10.slice(0,5)]){ const f=m.drawables.constantFlags[i]; L.push('d'+i+' part='+pids[pp[i]]+' tex='+m.drawables.textureIndices[i]+' order='+m.drawables.renderOrders[i]+' flag='+f+' add='+Live2DCubismCore.Utils.hasBlendAdditiveBit(f)+' mul='+Live2DCubismCore.Utils.hasBlendMultiplicativeBit(f)+' op='+m.drawables.opacities[i]); }
+  for(const i of [...p46.slice(0,5),...p10.slice(0,5)]){ const f=m.drawables.constantFlags[i]; L.push('d'+i+' part='+pids[pp[i]]+' tex='+m.drawables.textureIndices[i]+' order='+m.drawables.renderOrders[i]+' flag='+f+' add='+Live2DCubismCore.Utils.hasBlendAdditiveBit(f)+' mul='+Live2DCubismCore.Utils.hasBlendMultiplicativeBit(f)+' op='+m.drawables.opacities[i]);
+    L.push('  masks='+m.drawables.maskCounts[i]+' maskIds='+Array.from(m.drawables.masks[i]||[]).slice(0,8).join(',')); }
   m.update();
  }catch(e){ L.push('ERR '+e.message+' '+(e.stack||'')); }
  o.textContent=L.join('\n');
