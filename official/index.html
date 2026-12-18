@@ -39,6 +39,13 @@
 <div id="halo"></div>
 <canvas id="canvas"></canvas>
 <div id="err"></div>
+<script>
+(function(){function show(m){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent=(e.textContent?e.textContent+"\n":"")+String(m).slice(0,400);}}
+window.addEventListener('error',function(ev){show('ERR '+(ev.message||ev.error));});
+window.addEventListener('unhandledrejection',function(ev){show('REJ '+(ev.reason&&(ev.reason.stack||ev.reason.message)||ev.reason));});
+var ol=console.log,oe=console.error;console.log=function(){try{show([].slice.call(arguments).join(' '));}catch(e){};ol.apply(console,arguments);};console.error=function(){try{show('E '+[].slice.call(arguments).join(' '));}catch(e){};oe.apply(console,arguments);};
+})();
+</script>
 <script src="lib/live2dcubismcore.min.js?v=11"></script>
 <script src="lib/live2d_official.js?v=11"></script>
 </body>
