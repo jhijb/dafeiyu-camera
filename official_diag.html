@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><body style="background:#fff;color:#000;font-size:16px;white-space:pre-wrap;padding:8px"><pre id="o">loading</pre>
+<script src="live2d4/live2dcubismcore.min.js"></script>
+<script>
+(async()=>{
+ const o=document.getElementById('o'); let L=[];
+ try{
+  const buf=await (await fetch('live2d4/dafeiyu.moc3')).arrayBuffer();
+  const m=Live2DCubismCore.Model.fromMoc(new Uint8Array(buf));
+  L.push('canvas='+JSON.stringify(m.canvasinfo));
+  L.push('parts='+m.parts.count+' drawables='+m.drawables.count+' params='+m.parameters.count);
+  L.push('parts keys='+Object.keys(m.parts).join(','));
+  L.push('draw keys='+Object.keys(m.drawables).join(','));
+  const pids=m.parts.ids; const dids=m.drawables.ids;
+  L.push('part ids sample='+Array.from(pids).slice(0,20).join(','));
+  for(let i=0;i<m.parts.count;i++){
+    const nm=pids[i];
+    if(nm==='Part10'||nm==='Part46'){
+      L.push('part '+i+' '+nm+' keys='+Object.keys(m.parts).join(','));
+    }
+  }
+  const di=513;
+  L.push('draw513 id='+(dids?dids[di]:'?')+' tex='+m.drawables.textureIndices[di]+' order='+m.drawables.renderOrders[di]+' opacity='+m.drawables.opacities[di]);
+  L.push('flags='+m.drawables.constantFlags[di]+' additive='+Live2DCubismCore.Utils.hasBlendAdditiveBit(m.drawables.constantFlags[di])+' multiply='+Live2DCubismCore.Utils.hasBlendMultiplicativeBit(m.drawables.constantFlags[di])+' doubleSided='+Live2DCubismCore.Utils.hasIsDoubleSidedBit(m.drawables.constantFlags[di]));
+  const vp=m.drawables.vertexPositions[di]; let minx=9,maxx=-9,miny=9,maxy=-9; for(let k=0;k<vp.length;k+=2){minx=Math.min(minx,vp[k]);maxx=Math.max(maxx,vp[k]);miny=Math.min(miny,vp[k+1]);maxy=Math.max(maxy,vp[k+1]);}
+  L.push('draw513 vp range x '+minx.toFixed(3)+'..'+maxx.toFixed(3)+' y '+miny.toFixed(3)+'..'+maxy.toFixed(3)+' vcount='+vp.length/2);
+  // find part drawables via parentPartIndices
+  const pp=m.drawables.parentPartIndices; L.push('parentPart sample='+Array.from(pp).slice(0,10).join(','));
+  let p46=[],p10=[]; for(let i=0;i<m.drawables.count;i++){ const pi=pp[i]; const nm=pids[pi]; if(nm==='Part46')p46.push(i); if(nm==='Part10')p10.push(i); }
+  L.push('Part46 drawables='+p46.slice(0,10).join(',')+' Part10='+p10.slice(0,10).join(','));
+  for(const i of [...p46.slice(0,5),...p10.slice(0,5)]){ const f=m.drawables.constantFlags[i]; L.push('d'+i+' part='+pids[pp[i]]+' tex='+m.drawables.textureIndices[i]+' order='+m.drawables.renderOrders[i]+' flag='+f+' add='+Live2DCubismCore.Utils.hasBlendAdditiveBit(f)+' mul='+Live2DCubismCore.Utils.hasBlendMultiplicativeBit(f)+' op='+m.drawables.opacities[i]); }
+  m.update();
+ }catch(e){ L.push('ERR '+e.message+' '+(e.stack||'')); }
+ o.textContent=L.join('\n');
+})();
+</script>
