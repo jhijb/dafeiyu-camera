@@ -7,7 +7,8 @@
  await loadScript('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/live2dcubismcore.min.js'); o.textContent='core-loaded';
  try{
   const buf=await (await fetch('https://testingcf.jsdelivr.net/gh/jhijb/dafeiyu-camera@main/live2d4/dafeiyu.moc3')).arrayBuffer();
-  const m=Live2DCubismCore.Model.fromMoc(new Uint8Array(buf));
+  const mocObj=Live2DCubismCore.Moc.fromArrayBuffer(buf);
+  const m=Live2DCubismCore.Model.fromMoc(mocObj);
   L.push('canvas='+JSON.stringify(m.canvasinfo));
   L.push('parts='+m.parts.count+' drawables='+m.drawables.count+' params='+m.parameters.count);
   L.push('parts keys='+Object.keys(m.parts).join(','));
