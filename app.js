@@ -109,13 +109,14 @@ window.addEventListener('load', function(){
               _noseMesh.tint = 0xff0000;
               setTimeout(function(){
                 try {
+                  try { app.render(); } catch(e) {}
                   var cv2 = document.createElement('canvas'); cv2.width = cvs.width; cv2.height = cvs.height;
                   var cx2 = cv2.getContext('2d'); cx2.drawImage(cvs, 0, 0);
                   var im = cx2.getImageData(0, 0, cv2.width, cv2.height).data, red = 0;
                   for (var p = 0; p < im.length; p += 4) if (im[p] > 120 && im[p] > im[p+1] + 60 && im[p] > im[p+2] + 60 && im[p+3] > 30) red++;
                   var bb = _noseMesh.getBounds();
                   var d3 = document.getElementById('noseDebugOut'); if (!d3) { d3 = document.createElement('div'); d3.id = 'noseDebugOut'; d3.style.cssText = 'position:fixed;left:4px;top:40px;z-index:99999;background:#fff;color:#000;font-size:11px;white-space:pre-wrap;max-width:95vw;padding:4px'; document.body.appendChild(d3); }
-                  d3.textContent = 'NOSE_RED_PX=' + red + ' bounds=' + JSON.stringify({x:bb.x,y:bb.y,w:bb.width,h:bb.height}) + ' visible=' + _noseMesh.visible + ' alpha=' + _noseMesh.alpha + ' z=' + _noseMesh.zIndex;
+                  d3.textContent = 'NOSE_RED_PX=' + red + ' bounds=' + JSON.stringify({x:bb.x,y:bb.y,w:bb.width,h:bb.height}) + ' visible=' + _noseMesh.visible + ' alpha=' + _noseMesh.alpha + ' z=' + _noseMesh.zIndex + ' W=' + W + ' iw=' + window.innerWidth + ' mx=' + model.x + ' my=' + model.y + ' ms=' + model.scale.x + ' mw=' + model.width + ' mh=' + model.height;
                 } catch(e) { }
               }, 3000);
             }
